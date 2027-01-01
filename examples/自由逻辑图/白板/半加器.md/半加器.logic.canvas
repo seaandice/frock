@@ -1,0 +1,115 @@
+{
+  "moyuDiagram": "logic",
+  "nodes": [
+    {
+      "id": "855d57a842e691db",
+      "type": "text",
+      "text": "输入 A",
+      "moyuLogic": "input",
+      "width": 66,
+      "height": 66,
+      "color": "#5285c4",
+      "x": 383,
+      "y": 0
+    },
+    {
+      "id": "5ec5a85a4273ee5e",
+      "type": "text",
+      "text": "输入 B",
+      "moyuLogic": "input",
+      "width": 66,
+      "height": 66,
+      "color": "#5285c4",
+      "x": 383,
+      "y": 266
+    },
+    {
+      "id": "e2a04dd187849003",
+      "type": "text",
+      "text": "异或门 XOR",
+      "moyuLogic": "gate",
+      "width": 144,
+      "height": 76,
+      "color": "#9171c5",
+      "x": 204,
+      "y": 128
+    },
+    {
+      "id": "8dcc4b35c9cdba19",
+      "type": "text",
+      "text": "与门 AND",
+      "moyuLogic": "gate",
+      "width": 144,
+      "height": 76,
+      "color": "#9171c5",
+      "x": 484,
+      "y": 128
+    },
+    {
+      "id": "4ef9d355af354fd0",
+      "type": "text",
+      "text": "和 S",
+      "moyuLogic": "output",
+      "width": 90,
+      "height": 60,
+      "color": "#57996c",
+      "x": 0,
+      "y": 136
+    },
+    {
+      "id": "46775931fc1b54c3",
+      "type": "text",
+      "text": "进位 C",
+      "moyuLogic": "output",
+      "width": 90,
+      "height": 60,
+      "color": "#57996c",
+      "x": 742,
+      "y": 136
+    }
+  ],
+  "edges": [
+    {
+      "id": "061bd8532eb6a29f",
+      "fromNode": "855d57a842e691db",
+      "toNode": "e2a04dd187849003",
+      "label": "A",
+      "moyuRoute": "elbow"
+    },
+    {
+      "id": "584cb03b8fae4d08",
+      "fromNode": "5ec5a85a4273ee5e",
+      "toNode": "e2a04dd187849003",
+      "label": "B",
+      "moyuRoute": "elbow"
+    },
+    {
+      "id": "a683f94c8ccbcc88",
+      "fromNode": "855d57a842e691db",
+      "toNode": "8dcc4b35c9cdba19",
+      "label": "A",
+      "moyuRoute": "elbow"
+    },
+    {
+      "id": "d830ad285ecc98fd",
+      "fromNode": "5ec5a85a4273ee5e",
+      "toNode": "8dcc4b35c9cdba19",
+      "label": "B",
+      "moyuRoute": "elbow"
+    },
+    {
+      "id": "6b2225fc240e1db6",
+      "fromNode": "e2a04dd187849003",
+      "toNode": "4ef9d355af354fd0",
+      "label": "S = A ⊕ B",
+      "moyuRoute": "elbow"
+    },
+    {
+      "id": "6d9efbeddaf4154f",
+      "fromNode": "8dcc4b35c9cdba19",
+      "toNode": "46775931fc1b54c3",
+      "label": "C = A ∧ B",
+      "moyuRoute": "elbow"
+    }
+  ]
+}

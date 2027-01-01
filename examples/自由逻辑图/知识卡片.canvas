@@ -1,0 +1,82 @@
+{
+  "nodes": [
+    {
+      "id": "inputs",
+      "type": "text",
+      "x": 0,
+      "y": 154,
+      "width": 240,
+      "height": 143,
+      "color": "#7c9ce3",
+      "moyuTitle": "输入 · 两个一位数",
+      "text": "每个输入都是 $0$ 或 $1$。\n\n**例子**　$A=1,\\ B=1$"
+    },
+    {
+      "id": "sum",
+      "type": "text",
+      "x": 325,
+      "y": 10,
+      "width": 245,
+      "height": 153,
+      "color": "#a48bd4",
+      "moyuTitle": "异或门 · XOR",
+      "text": "两个输入**不同**时输出 1。\n\n$$S = A \\oplus B$$"
+    },
+    {
+      "id": "carry",
+      "type": "text",
+      "x": 325,
+      "y": 293,
+      "width": 245,
+      "height": 153,
+      "color": "#5fb3a6",
+      "moyuTitle": "与门 · AND",
+      "text": "两个输入**都为 1** 时输出 1。\n\n$$C = A \\land B$$"
+    },
+    {
+      "id": "out",
+      "type": "text",
+      "x": 660,
+      "y": 128,
+      "width": 265,
+      "height": 207,
+      "color": "#dda565",
+      "moyuTitle": "输出 · 从高位读到低位",
+      "text": "高位是进位 $C$，低位是和 $S$。\n\n$$1 + 1 = (10)_2$$\n\n代入检查　$2C + S = 2$"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "fromNode": "inputs",
+      "toNode": "sum",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "b",
+      "fromNode": "inputs",
+      "toNode": "carry",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c",
+      "fromNode": "sum",
+      "toNode": "out",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "d",
+      "fromNode": "carry",
+      "toNode": "out",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    }
+  ]
+}

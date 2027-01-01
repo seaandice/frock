@@ -1,0 +1,8 @@
+{$FROCK_DOMAIN} {
+    request_body {
+        max_size 2097152
+    }
+    reverse_proxy app:8080 {
+        header_up X-Frock-Client {remote_host}
+    }
+}

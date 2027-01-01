@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="@THEME@">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-@NONCE@'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6,user-scalable=yes">
+<meta name="referrer" content="no-referrer">
+<title>frock · 笔记预览</title>
+<style>
+:root {
+  --paper:#fff; --surface:#f5f7fb; --ink:#141f36; --body:#29364d; --muted:#5c6b83;
+  --accent:#2458cb; --tint:#eaf1ff; --rule:#dce4ef; --wire:#7185a4; --dot:#d7dfeb;
+  --shadow:0 2px 5px #1d436710,0 6px 17px #1934520a;
+  color-scheme:light; font:16px/1.78 -apple-system,BlinkMacSystemFont,"Noto Sans CJK SC",sans-serif;
+  -webkit-text-size-adjust:100%
+}
+:root[data-theme=dark] {
+  --paper:#141c28; --surface:#10161f; --ink:#f3f7ff; --body:#e1eaf9; --muted:#adbdd2;
+  --accent:#a9caff; --tint:#223650; --rule:#344256; --wire:#8fa6c5; --dot:#273143;
+  --shadow:0 3px 9px #0003; color-scheme:dark
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--paper); overflow-wrap:anywhere; word-break:break-word }
+button { font:inherit; color:inherit; background:none; border:none; padding:0; border-radius:10px; -webkit-tap-highlight-color:transparent }
+button:active { background:var(--tint) }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+button:disabled { opacity:.35 }
+[hidden] { display:none !important }
+#reader { padding:22px 20px 56px; margin:auto; max-width:760px }
+.prose { color:var(--body); font-size:16px; line-height:1.85 }
+.prose>:first-child,.prose li>p:first-child { margin-top:0 }
+.prose>:last-child,.prose li>p:last-child { margin-bottom:0 }
+.prose h1,.prose h2,.prose h3,.prose h4,.prose h5,.prose h6 { color:var(--ink); line-height:1.45; margin:1.45em 0 .55em; font-size:1.04em }
+.prose h1 { font-size:1.6em; letter-spacing:-.02em; margin-top:1.1em }
+.prose h2 { font-size:1.27em }
+.prose h3 { font-size:1.12em }
+.prose p,.prose ul,.prose ol,.prose blockquote,.prose pre,.prose .table { margin:0 0 1.05em }
+.prose hr { height:1px; border:none; margin:1.6em 0; background:var(--rule) }
+.prose ul,.prose ol { padding-left:1.42em }
+.prose li { padding-left:.12em; margin:.28em 0 }
+.prose li::marker,.reference { color:var(--accent) }
+.prose li ul,.prose li ol { margin-bottom:0 }
+.prose strong { color:var(--ink) }
+.prose blockquote { background:var(--surface); padding:12px 14px; border-left:3px solid var(--accent); border-radius:2px 10px 10px 2px; color:var(--muted) }
+.prose blockquote>:last-child { margin-bottom:0 }
+.prose code { background:var(--tint); color:var(--accent); font: .88em/1.6 ui-monospace,monospace; border-radius:5px; padding:.14em .32em }
+.prose pre { padding:13px 15px; border-radius:12px; background:var(--surface); border:1px solid var(--rule); overflow:auto; line-height:1.6 }
+.prose pre code { color:var(--body); background:none; padding:0 }
+.prose .table { max-width:100%; overflow:auto; border:1px solid var(--rule); border-radius:10px }
+.prose table { border-spacing:0; min-width:100%; font-size:14px; line-height:1.6 }
+.prose td,.prose th { padding:9px 12px; text-align:left; min-width:5em; max-width:22em; border-right:1px solid var(--rule); border-bottom:1px solid var(--rule) }
+.prose th { background:var(--surface); color:var(--ink) }
+.prose tr>*:last-child { border-right:0 }
+.prose tbody tr:last-child td { border-bottom:0 }
+.attachment { display:block; color:var(--muted); font-size:13px; border-radius:8px; background:var(--surface); padding:7px 10px; margin:5px 0 }
+.status { text-align:center; color:var(--muted); font-size:15px; margin:24vh 24px 0 }
+#board { position:fixed; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; background:var(--surface) }
+#view {
+  position:relative; flex:1; min-height:0; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.1px); background-size:17px 17px
+}
+#view svg,#groups,#cards { display:block; position:absolute; top:0; left:0; width:100%; height:100%; overflow:hidden; pointer-events:none }
+#view button { position:absolute; text-align:left; overflow:hidden; pointer-events:auto; color:var(--ink) }
+#cards button { display:flex; flex-direction:column; justify-content:flex-start; background:var(--paper); border:1px solid var(--rule); border-top:3px solid var(--tone); box-shadow:var(--shadow) }
+#cards button:active { background:var(--tint) }
+#cards button b,#cards button span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; width:100%; line-height:1.38 }
+#cards button b { font-size:1em }
+#cards button span { margin-top:.52em; color:var(--muted); font-size:.88em; -webkit-line-clamp:5 }
+#cards button.compact { justify-content:center; text-align:center; align-items:center }
+#cards button.compact span { display:none }
+#cards button.tiny { border:0; justify-content:center; align-items:center; color:var(--ink); background:var(--tint); box-shadow:inset 0 0 0 1.5px var(--tone) }
+#cards button.current { outline:2px solid var(--accent); outline-offset:2px }
+#groups button { display:flex; align-items:flex-start; border:1.5px dashed var(--tone); background:var(--tint); opacity:.7 }
+#groups b { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#hint { position:absolute; top:10px; left:50%; transform:translateX(-50%); padding:3px 11px; background:var(--paper); color:var(--muted); font-size:11px; white-space:nowrap; border-radius:20px; box-shadow:var(--shadow); pointer-events:none }
+#tools { background:var(--paper); border-top:1px solid var(--rule); display:flex; align-items:center; justify-content:space-between; gap:4px; padding:8px 12px; padding-bottom:max(8px,env(safe-area-inset-bottom)); font-size:14px; font-weight:600 }
+#tools button,.sheet-head button,#locate { min-height:44px; min-width:44px; padding:0 10px; color:var(--accent) }
+#tools div { background:var(--surface); border-radius:13px; display:flex; align-items:center }
+#tools div button { color:var(--body); font:bold 21px/1 sans-serif }
+#percent { display:inline-block; min-width:43px; text-align:center; font-size:12px; font-variant-numeric:tabular-nums }
+#shade { position:fixed; top:0; right:0; bottom:0; left:0; z-index:2; display:flex; align-items:flex-end; justify-content:center; background:#09193066 }
+#sheet { display:flex; flex-direction:column; width:100%; max-width:680px; max-height:83%; padding:15px 19px 20px; background:var(--paper); border-radius:22px 22px 0 0; box-shadow:0 -10px 38px #10264622 }
+.sheet-head { display:flex; align-items:center; gap:8px; margin-bottom:8px }
+.sheet-head h2 { font-size:18px; margin:0; line-height:1.42; flex:1; max-height:4.3em; overflow:auto }
+.sheet-head button { font-size:14px; background:var(--tint) }
+#details { overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch }
+#details .prose { font-size:15px }
+#details button { display:flex; align-items:center; text-align:left; width:100%; gap:10px; min-height:48px; border-top:1px solid var(--rule); border-radius:0; padding:10px 0; font-size:14px }
+#details i { width:9px; height:9px; border-radius:50%; flex:none; background:var(--tone) }
+#details small { color:var(--muted); display:block; margin:16px 0 6px }
+#locate { font-weight:600; background:var(--tint); border-radius:12px; margin-top:14px; font-size:14px }
+@media(max-width:340px){
+  #tools { padding:6px 4px }
+  #tools button { padding:0 6px }
+  #reader { padding:18px 16px 42px }
+}
+@media(max-height:390px) {
+  #hint { display:none }
+  #sheet { max-height:96% }
+  #tools { padding:3px 12px }
+}
+</style>
+</head>
+<body>
+<div id="payload" hidden>@PAYLOAD@</div>
+<main id="reader" class="prose" hidden></main>
+<main id="board" aria-label="逻辑图" hidden>
+  <section id="view" aria-label="逻辑图，可拖动和双指缩放">
+    <div id="groups"></div>
+    <svg id="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div id="cards"></div>
+    <div id="hint">轻点卡片查看详情 · 双指缩放</div>
+  </section>
+  <nav id="tools" aria-label="逻辑图工具">
+    <button id="index">卡片</button>
+    <div>
+      <button id="minus" aria-label="缩小">−</button>
+      <span id="percent">100%</span>
+      <button id="plus" aria-label="放大">＋</button>
+    </div>
+    <button id="fit">全图</button>
+  </nav>
+  <div id="shade" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="name">
+      <div class="sheet-head"><h2 id="name"></h2><button id="dismiss">收起</button></div>
+      <div id="details"></div>
+      <button id="locate">在图中定位</button>
+    </section>
+  </div>
+</main>
+<p class="status" id="status">正在打开笔记…</p>
+<script nonce="@NONCE@">@MARKDOWN@</script>
+<script nonce="@NONCE@">
+(function(format){
+@RENDERER@
+})('@FORMAT@')
+</script>
+</body></html>
+

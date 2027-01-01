@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'">
+<title>新建项目</title>
+<style>
+  body { margin: 24px; font: 15px system-ui; color: #23344c; background: #f5f7fb; }
+  input, button { font: inherit; padding: 8px 12px; border: 1px solid #b8c5da; border-radius: 6px; }
+  input { display: block; box-sizing: border-box; width: 100%; margin: 8px 0 18px; }
+  footer { display: flex; justify-content: flex-end; gap: 8px; }
+  button { background: #fff; cursor: pointer; }
+  button[type=submit] { background: #285ac2; color: white; border-color: #285ac2; }
+</style>
+<form>
+  <label for="projectName">项目名称</label>
+  <input id="projectName" name="projectName" value="未命名项目" required>
+  <footer><button name="cancel" type="button">取消</button><button type="submit">创建项目</button></footer>
+</form>
+</html>

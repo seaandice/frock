@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <path id="tile" d="M48 11H80C92.4 11 98.6 11 104.2 14.4C107.9 16.6 110.9 19.7 112.9 23.5C116 29.2 116 35.6 116 47V79C116 90.4 116 96.8 112.9 102.5C110.9 106.3 107.9 109.4 104.2 111.6C98.6 115 92.4 115 80 115H48C35.6 115 29.4 115 23.8 111.6C20.1 109.4 17.1 106.3 15.1 102.5C12 96.8 12 90.4 12 79V47C12 35.6 12 29.2 15.1 23.5C17.1 19.7 20.1 16.6 23.8 14.4C29.4 11 35.6 11 48 11Z"/>
+  </defs>
+  <use href="#tile" y="2.5" fill="#000" opacity=".08"/>
+  <use href="#tile" y="1" fill="#000" opacity=".14"/>
+  <use href="#tile" fill="#fcfcfc" stroke="#d6d6d6" stroke-width=".8"/>
+  <g stroke="#151515" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 84H40C45 84 47.6 80.7 48.6 75L53.6 47C55 39.2 58.3 33 63.4 28.8" stroke="#585858" stroke-width="4.2"/>
+    <path d="M34 94H40C50.6 94 56.5 87.3 58.5 76L63.5 48C65.5 36.7 72.2 30.5 83.5 30.5H92M39 60.5H82" stroke-width="5.9"/>
+    <circle cx="85" cy="86.5" r="6.3" fill="#151515" stroke="none"/>
+  </g>
+</svg>

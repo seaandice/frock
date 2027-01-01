@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      FROCK_TRUST_PROXY: "1"
+      FROCK_OPEN_REGISTRATION: "${FROCK_OPEN_REGISTRATION:-0}"
+    volumes:
+      - frock-data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      FROCK_DOMAIN: "${FROCK_DOMAIN:?Set FROCK_DOMAIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./server/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  frock-data:
+  caddy-data:
+  caddy-config:

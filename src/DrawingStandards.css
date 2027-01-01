@@ -1,0 +1,82 @@
+.studio-settings:has(.drawing-standards) .studio-frame {
+  height:min(560px,89vh);grid-template-rows:minmax(0,1fr)
+}
+.drawing-standards {
+  container:drawing-standards/inline-size;display:flex;flex-direction:column;flex:1;
+  min-height:0;min-width:0;color:var(--body-ink);font-size:13px;line-height:1.5
+}
+.drawing-standards .ds-fields {
+  --ds-inset:21px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;
+  flex:1 1 auto;min-height:0;padding:16px var(--ds-inset);overflow:auto;overscroll-behavior:contain
+}
+.ds-kinds {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+  padding:3px;border-radius:10px;background:var(--surface-soft)
+}
+.drawing-standards .ds-kinds button {
+  justify-content:center;padding:5px 2px;color:var(--muted);font:inherit;
+  background:transparent;border-radius:7px;white-space:nowrap
+}
+.drawing-standards .ds-kinds button:is(:hover,[aria-pressed=true]) {color:var(--ink)}
+.drawing-standards .ds-kinds button[aria-pressed=true] {
+  background:var(--surface);color:var(--accent-ink);font-weight:590;
+  box-shadow:0 0 0 1px var(--border),0 1px 4px #16274816
+}
+.ds-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:16px}
+.ds-layout:not(:has(.ds-sample)) {display:block}
+.ds-options {display:grid;align-content:space-between;gap:12px}
+.ds-options:only-child {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ds-options label,.ds-rules {display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.ds-options select,.ds-rules textarea {
+  display:block;font:inherit;color:var(--ink);background:var(--surface);border-radius:8px;
+  border:1px solid var(--border-strong);width:100%;min-width:0
+}
+.ds-options select {cursor:pointer;padding:5px 8px;min-height:31px;text-overflow:ellipsis}
+.ds-sample {position:relative;margin:0;align-self:center}
+.ds-sample svg.diagram-preview {height:128px;padding:15px 0 0;border-radius:10px}
+.ds-sample figcaption {
+  position:absolute;inset:5px 9px auto;font-size:11px;color:var(--muted);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.ds-rules span {display:flex;align-items:baseline;justify-content:space-between}
+.ds-rules small {font-variant-numeric:tabular-nums}
+.ds-rules textarea {
+  resize:vertical;min-height:74px;max-height:45vh;line-height:1.55;
+  padding:8px 10px;user-select:text;-webkit-user-select:text
+}
+.ds-rules textarea:focus {border-color:var(--accent-outline);outline:0;box-shadow:0 0 0 3px var(--accent-soft)}
+.ds-check {display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.ds-check input {margin:3px 0;flex:none;cursor:pointer}
+.ds-check small {margin-left:8px}
+.ds-fields small,.ds-fields p {font-size:11.5px;color:var(--muted);line-height:1.55}
+.ds-fields p {margin:0}
+.drawing-standards .ds-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;
+  padding:12px 21px;border-top:1px solid var(--border)
+}
+.drawing-standards .ds-footer button {padding:6px 10px;font:inherit}
+.drawing-standards .ds-footer .ds-reset {margin-left:-9px;color:var(--muted)}
+.drawing-standards .ds-footer .ds-reset:hover {color:var(--ink)}
+.drawing-standards .ds-footer .ds-done {padding-inline:20px;background:var(--accent);color:white}
+.drawing-standards .ds-footer .ds-done:hover {filter:brightness(1.1)}
+@container drawing-standards (max-width:410px) {
+  .drawing-standards .ds-fields {--ds-inset:13px;gap:12px}
+  .ds-layout {grid-template-columns:minmax(0,1fr);gap:10px}
+  .ds-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ds-check small {display:block;margin:2px 0 0}
+  .drawing-standards .ds-kinds button {font-size:12px}
+  .drawing-standards .ds-footer {padding:9px 13px}
+}
+@media (max-width:690px){
+  .studio-settings:has(.drawing-standards) .studio-frame {grid-template-columns:125px minmax(0,1fr)}
+}
+@media (max-width:540px){
+  .studio-settings:has(.drawing-standards) .studio-frame {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)
+  }
+  .studio-settings:has(.drawing-standards) aside {display:flex;overflow:auto;white-space:nowrap;padding:4px}
+  .studio-settings:has(.drawing-standards) aside :is(strong,svg) {display:none}
+  .studio-settings:has(.drawing-standards) aside button {padding:6px;font-size:12px;flex:1}
+}
+.drawing-standards:lang(en) .ds-kinds button {white-space:normal;line-height:1.3}
+.drawing-standards:lang(en) .ds-footer {flex-wrap:wrap}

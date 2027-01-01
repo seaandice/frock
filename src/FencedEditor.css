@@ -1,0 +1,39 @@
+.moge .fenced-editor {
+  min-width:0;max-width:100%;overflow:hidden;border:1px solid var(--line);border-radius:7px;
+  background:var(--soft-fill);margin-block:3px;text-align:left
+}
+.moge .fenced-editor:focus-within {border-color:var(--border-strong)}
+.moge .code-controls {display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:4px 8px 0;color:var(--muted)}
+.moge .code-controls input {
+  width:8em;flex:1 1 5em;border:0;background:transparent;height:24px;border-radius:4px;
+  font:500 12px ui-monospace,Menlo,monospace;padding-left:6px;min-width:0;text-overflow:ellipsis
+}
+.moge .code-controls input:focus {outline:1px solid var(--border-strong);background:var(--surface)}
+.moge .code-controls button,.moge .table-actions {opacity:0;transition:opacity .15s}
+.moge :is(.fenced-editor,.table-block):is(:hover,:focus-within) :is(.code-controls button,.table-actions) {opacity:1}
+.moge .code-controls button:hover,.moge .table-actions button:hover {color:var(--accent-ink);background:var(--surface)}
+.moge .fenced-editor .cm-editor {font:13.5px/1.68 ui-monospace,Menlo,monospace;letter-spacing:normal;color:var(--body-ink);outline:none;overflow-wrap:normal}
+.moge .fenced-editor .cm-scroller {font:inherit;max-height:min(60vh,660px);overflow:auto}
+.moge .fenced-editor .cm-content {min-height:48px;padding:4px 0 13px;caret-color:var(--accent-ink);-webkit-user-select:text;user-select:text}
+.moge .fenced-editor .cm-line {padding:0 14px}
+.moge .fenced-editor .cm-activeLine {background:transparent}
+.moge .fenced-editor .cm-focused .cm-activeLine {background:var(--tool-hover)}
+.moge .fenced-editor .cm-editor .cm-selectionBackground {background:var(--selection,#578be942)}
+.moge .fenced-editor .cm-cursor {border-color:var(--accent-ink)}
+.moge .fenced-editor .cm-placeholder {color:var(--muted)}
+@media (hover:none) {
+  .moge .code-controls button,.moge .table-actions {opacity:1}
+}
+.moge .fenced-editor .tok-keyword {color:#b02d4c}
+.moge .fenced-editor :is(.tok-atom,.tok-bool,.tok-number,.tok-literal,.tok-meta,.tok-typeName) {color:#05649a}
+.moge .fenced-editor :is(.tok-definition,.tok-className,.tok-macroName) {color:#6741b2}
+.moge .fenced-editor :is(.tok-string,.tok-string2,.tok-url) {color:#18674d}
+.moge .fenced-editor .tok-comment {color:var(--muted)}
+@media(prefers-color-scheme:dark){
+  .moge .fenced-editor .tok-keyword,.moge .note-code .hljs-keyword {color:#ff99a0}
+  .moge .fenced-editor :is(.tok-atom,.tok-bool,.tok-number,.tok-literal,.tok-meta,.tok-typeName),
+  .moge .note-code :is(.hljs-number,.hljs-literal,.hljs-built_in) {color:#8ac9ff}
+  .moge .fenced-editor :is(.tok-definition,.tok-className,.tok-macroName),
+  .moge .note-code :is(.hljs-title,.hljs-attr,.hljs-type) {color:#d6b2ff}
+  .moge .fenced-editor :is(.tok-string,.tok-string2,.tok-url),.moge .note-code .hljs-string {color:#9adfc3}
+}

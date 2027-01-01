@@ -1,0 +1,216 @@
+.folder-workspace { position: absolute; inset: 0 0 0 var(--sidebar-width); z-index: 8; }
+.document-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.document-bar h3 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.document-bar button, .office-pages button { padding: 6px 10px; white-space: nowrap; }
+.folder-document { display: flex; min-height: 0; flex-direction: column; background: var(--canvas); overflow: hidden; }
+.document-bar { padding: 9px 14px; flex-wrap: wrap; }
+.folder-status { margin: 10px 16px; color: var(--muted); }
+.markdown-workspace { flex: 1; min-height: 0; overflow: auto; padding: 18px clamp(10px, 3vw, 36px); }
+.markdown-source, .document-markdown { display: block; width: min(100%, 860px); min-height: 100%; margin-inline: auto; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
+.markdown-source { height: 100%; padding: clamp(16px, 4vw, 48px); resize: none; font: 14px/1.75 ui-monospace, monospace; }
+.document-markdown { display: grid; }
+.document-markdown > div, .document-markdown .milkdown { display: grid; min-width: 0; }
+.document-markdown > p { padding: 0 22px; color: var(--muted); }
+.document-markdown .milkdown {
+  --crepe-color-background: var(--surface);
+  --crepe-color-on-background: var(--ink);
+  --crepe-color-surface: var(--surface-soft);
+  --crepe-color-surface-low: var(--accent-soft);
+  --crepe-color-on-surface: var(--body-ink);
+  --crepe-color-on-surface-variant: var(--muted);
+  --crepe-color-outline: var(--border);
+  --crepe-color-primary: var(--accent-ink);
+  --crepe-color-secondary: var(--accent-soft);
+  --crepe-color-hover: var(--accent-soft);
+  --crepe-color-selected: var(--accent-soft);
+  --crepe-font-default: "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --crepe-font-title: var(--crepe-font-default);
+  border-radius: inherit;
+}
+.document-markdown .milkdown .ProseMirror[data-md-editor] { min-width: 0; padding: clamp(24px, 5vw, 56px) clamp(32px, 6vw, 70px); overflow-wrap: anywhere; }
+.markdown-view-tools { display: flex; gap: 3px; }
+.markdown-view-tools button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.markdown-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 100%; gap: 8px 14px; }
+.markdown-document-count { position: sticky; bottom: 0; justify-self: end; padding: 3px 8px; border-radius: 6px; background: var(--surface-soft); color: var(--muted); font-size: 11px; }
+.markdown-syntax-marker { color: var(--muted); opacity: .68; font: .85em ui-monospace, monospace; user-select: none; }
+.document-markdown.markdown-focus .ProseMirror:has(> .markdown-focused-block) > :not(.markdown-focused-block,.md-table-tools) { opacity: .33; }
+.document-markdown.markdown-typewriter .milkdown .ProseMirror[data-md-editor] { padding-block: 36vh; }
+.office-pages { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 6px; }
+.office-paper { flex: 1; min-height: 0; overflow: auto; padding: 6px 14px 16px; }
+.office-paper img { display: block; max-width: min(100%, 820px); height: auto; margin-inline: auto; background: var(--surface); box-shadow: 0 2px 12px #0000001f; }
+.pdf-paper { display: flex; min-width: 0; overflow: hidden; padding: 6px 10px 10px; }
+.pdf-paper img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 6px #0000001f);
+}
+
+/* Keep all save states on identical flex lines, including during autosave. */
+.document-save-status { flex: 0 0 4.5em; text-align: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.document-bar:has(.document-save-status) button { padding-inline: 6px; }
+.document-bar .document-discard { flex: none; }
+
+.markdown-canvas-picker { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.markdown-canvas-picker select { max-width: min(380px, 48vw); }
+.markdown-logic-picker {
+  color:var(--body-ink);background:var(--surface-soft);padding:10px 14px;gap:8px 12px;
+  font:13px/1.45 -apple-system,system-ui,sans-serif
+}
+.markdown-logic-picker label {
+  display:flex;align-items:center;min-width:0;max-width:100%;gap:7px;white-space:nowrap
+}
+.canvas-picker-actions {display:flex;align-items:center;gap:8px}
+.markdown-logic-picker :is(input,select) {
+  font:inherit;min-width:0;max-width:min(285px,65cqw);height:29px;padding:2px 8px;
+  border:1px solid var(--border);border-radius:7px;color:var(--ink);background:var(--surface)
+}
+.markdown-logic-picker :is(input,select):focus-visible {outline:2px solid var(--accent-outline)}
+.markdown-logic-picker input {width:150px}
+.markdown-logic-picker .canvas-mode-field select {width:clamp(132px,17cqw,210px)}
+.markdown-logic-picker .canvas-picker-actions button {padding:5px 12px;font:inherit;border-radius:7px}
+.markdown-logic-picker button[type=submit] {background:var(--accent);color:#fff}
+.markdown-logic-picker .canvas-picker-actions button[type=button]:hover {background:var(--tool-hover)}
+.markdown-logic-picker>span {color:var(--muted);font-size:12px}
+@container writer (max-width: 880px) {
+  .markdown-logic-picker {gap:8px;padding:9px 12px}
+  .markdown-logic-picker label {flex:1 1 150px}
+  .markdown-logic-picker .canvas-mode-field {flex-basis:195px}
+  .markdown-logic-picker .canvas-mode-field select {width:0;min-width:116px}
+  .markdown-logic-picker :is(input,select) {flex:1;width:0;max-width:none}
+  .markdown-logic-picker .canvas-picker-actions {margin-left:auto}
+}
+@container writer (max-width: 410px) {
+  .markdown-logic-picker :is(.canvas-mode-field,label) {flex:1 1 100%}
+}
+.document-markdown .milkdown .milkdown-code-block.markdown-canvas-source { display: none !important; }
+.document-markdown .milkdown-code-block.markdown-doc-source { display: none; }
+.markdown-doc-picker { align-items: flex-start; }
+.markdown-doc-picker .markdown-picker { flex: 1; min-width: min(280px, 100%); }
+.markdown-embedded-document-wrap { margin: 12px 0; }
+.markdown-embedded-document { margin: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.markdown-embedded-document:hover { border-color: var(--border-strong); }
+.markdown-embedded-document figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--surface-soft); color: var(--accent-ink); font-size: 12px; }
+.markdown-embedded-document figcaption > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.markdown-embedded-document figcaption button { flex: none; padding: 3px 7px; border: 1px solid var(--border); }
+.markdown-embedded-document-body { padding: 8px 12px; color: var(--body-ink); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.markdown-embedded-document-body > :first-child { margin-block-start: 0; }
+.markdown-embedded-document-body > :last-child { margin-block-end: 0; }
+.markdown-embedded-document-body :is(h1, h2, h3, h4, h5, h6) { margin-block: .5em .3em; color: var(--ink); line-height: 1.3; }
+.markdown-embedded-document-body h1 { font-size: 1.25em; }
+.markdown-embedded-document-body h2 { font-size: 1.12em; }
+.markdown-embedded-document-body :is(h3, h4, h5, h6) { font-size: 1em; }
+.markdown-embedded-document-body :is(p, ul, ol, pre, blockquote, table) { margin-block: .4em; }
+.markdown-embedded-document-body :is(ul, ol) { padding-inline-start: 1.4em; }
+.markdown-embedded-document-body blockquote { margin-inline: 0; padding: 2px 8px; border-inline-start: 2px solid var(--accent-outline); background: var(--surface-soft); }
+.markdown-embedded-document-body pre { padding: 6px; border-radius: 4px; background: var(--surface-soft); overflow: auto; }
+.markdown-embedded-document-body code { font-family: ui-monospace, monospace; font-size: .9em; }
+.markdown-embedded-document-body table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.markdown-embedded-document-body :is(th, td) { padding: 3px 6px; border: 1px solid var(--border); }
+.markdown-embedded-document-body th { background: var(--surface-soft); }
+.markdown-embedded-document-message { padding: 10px 12px; color: var(--muted); font-size: 12px; }
+.markdown-embedded-document-note { padding: 4px 12px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 11px; }
+.document-markdown .markdown-embedded-canvas { margin: 16px 0; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.markdown-embedded-canvas figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.markdown-embedded-canvas button { padding: 3px 7px; border: 1px solid var(--border); }
+.markdown-embedded-canvas svg { display: block; width: 100%; height: 320px; background: var(--canvas); cursor: grab; touch-action: none; }
+.markdown-embedded-canvas svg:active { cursor: grabbing; }
+.markdown-embedded-canvas > p { padding: 12px; }
+.markdown-diagram { margin: 10px 0 18px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; overflow: auto; }
+.markdown-diagram img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.markdown-web-preview { margin: 8px 0 16px; }
+.markdown-web-preview > button { width: 100%; }
+
+.workspace-files { display: contents; }
+.workspace-split > .workspace-files { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+.workspace-split .folder-document:not(.split-document) { inset-inline: 0 50%; }
+.folder-workspace.split-document {
+  position: relative;
+  inset: auto;
+  flex: 0 0 50%;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+}
+.workspace-split .document-bar { padding: 6px 8px; gap: 4px; }
+.workspace-split .document-bar h3 { min-width: min(65px, 100%); }
+.workspace-split .markdown-view-tools { flex-wrap: wrap; }
+.workspace-split .document-markdown .milkdown .ProseMirror[data-md-editor] { padding-inline: clamp(12px, 2vw, 28px); }
+.split-canvas-preview { display: flex; flex: 1; min-height: 0; padding: 8px; }
+.split-canvas-preview figure { display: flex; flex: 1; min-width: 0; margin: 0; flex-direction: column; }
+.split-canvas-preview svg { flex: 1; min-height: 0; height: auto; }
+.document-markdown :is(td,th) .katex {white-space:nowrap;line-height:1.4}
+.document-markdown :is(td,th) [data-type="math_inline"] {display:inline-block;vertical-align:baseline;max-width:100%}
+
+/* Keep whole-table actions in the gutter, away from cell and column handles. */
+.document-markdown .md-table-tools { position:relative; height:0; }
+.document-markdown .ProseMirror[contenteditable=false] .md-table-tools { display:none; }
+.document-markdown .md-table-tools .table-remove {
+  position:absolute; top:12px; right:-30px; width:25px; height:25px; display:grid; place-items:center;
+  color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:7px;
+  opacity:0; pointer-events:none; transition:opacity var(--duration);
+}
+.document-markdown .md-table-tools:is(:has(+ .milkdown-table-block:hover),:hover,:focus-within,.is-current) .table-remove {
+  opacity:1; pointer-events:auto;
+}
+.document-markdown .md-table-tools::before { content:""; position:absolute; left:100%; width:30px; top:9px; height:32px; }
+.document-markdown .md-table-tools .table-remove:is(:hover,:focus-visible) { color:var(--danger); background:var(--danger-soft); }
+.document-markdown .md-table-tools .table-remove:focus-visible { outline:2px solid var(--danger); outline-offset:2px; }
+.workspace-split .document-markdown .milkdown .ProseMirror[data-md-editor]:has(.md-table-tools) { padding-right:32px; }
+.document-markdown .milkdown .ProseMirror :is(td,th) {cursor:text;caret-color:var(--ink)}
+.document-markdown .milkdown .ProseMirror :is(td,th) [data-type="math_inline"] {cursor:pointer}
+.document-markdown .milkdown .ProseMirror ::selection,
+.document-markdown .milkdown .ProseMirror :is(td,th) *::selection {
+  color:inherit; -webkit-text-fill-color:currentColor; background:rgba(64,148,255,.26)
+}
+.document-markdown .milkdown .milkdown-latex-inline-edit {z-index:55;border:1px solid var(--border);padding:5px 8px}
+.document-markdown .milkdown .milkdown-latex-inline-edit .ProseMirror {padding:2px 4px;min-width:140px;color:var(--ink);caret-color:var(--ink)}
+.document-markdown .milkdown .milkdown-latex-inline-edit .ProseMirror p {margin:0;line-height:1.45}
+.markdown-workspace {overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
+
+.workspace-split .folder-document:not(.split-document) { inset-inline:0 calc(100% - var(--left-pane)); }
+.workspace-split .folder-workspace.split-document { flex-basis:calc(100% - var(--left-pane)); }
+.split-grip { position:absolute; inset:0 auto 0 calc(var(--left-pane) - 4px); width:8px; z-index:20; cursor:col-resize; touch-action:none }
+.split-grip:is(:hover,:active)::after { content:""; position:absolute; inset:0 3px; background:var(--accent-ink) }
+.file-strip,.file-scroll,.file-chip,.file-strip button { display:flex; align-items:center; min-width:0 }
+.file-strip { flex:none; gap:8px; height:39px; padding:0 10px; background:var(--surface-soft); border-bottom:1px solid var(--border); color:var(--muted); font-size:12px }
+.file-scroll { position:relative; flex:1; overflow-x:auto; gap:4px; scrollbar-width:none }
+.file-scroll::-webkit-scrollbar { display:none }
+.file-chip { flex:none; max-width:min(205px,90%); padding:2px; border-radius:8px }
+.file-strip button { gap:6px; border:none; background:transparent; color:inherit; font-size:13px; padding:4px 6px; border-radius:6px; flex:none }
+.file-chip button:first-child { flex:1 }
+.file-chip span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.file-chip svg { flex:none }
+.file-strip button:hover { background:var(--accent-soft) }
+.file-chip[data-current=true] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px #0001 }
+.workspace-files[data-target=right] .split-document .file-chip[data-current=true],
+.workspace-files[data-target=left] .folder-document:not(.split-document) .file-chip[data-current=true] { color:var(--accent-ink); background:var(--accent-soft) }
+.folder-document .document-bar { flex:none; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin }
+.folder-document .markdown-view-tools { flex-wrap:nowrap }
+.document-bar:has(.document-save-status) h3 { display:none }
+.document-save-status { flex:none; white-space:nowrap }
+.table-export { width:min(440px,90vw); background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:0 16px 64px #0003; color:var(--ink); padding:24px; font-size:14px }
+.table-export::backdrop { background:#14213944 }
+.table-export h2 { margin:0 0 18px; font-size:18px }
+.table-export label { display:grid; grid-template-columns:75px 1fr; align-items:center; margin:10px 0 }
+.table-export select { min-width:0; padding:7px; border-radius:7px; border:1px solid var(--border); color:inherit; background:var(--surface-soft) }
+.table-export p { overflow-wrap:anywhere; line-height:1.65; background:var(--surface-soft); border-radius:9px; padding:10px }
+.table-export small { color:var(--muted) }
+.table-export footer { display:flex; justify-content:flex-end; gap:10px; margin-top:20px }
+.table-export footer button:nth-child(2) { background:#0673e8; color:white; border-radius:8px; padding-inline:14px }
+
+.reader-scale { display:flex; align-items:center; flex:none; padding:2px; background:var(--surface-soft); border-radius:9px }
+.document-bar .reader-scale button { height:26px; padding:0 6px; font-size:16px; min-width:26px; color:var(--ink) }
+.document-bar .reader-scale button:nth-child(2) { min-width:51px; font-size:12px; font-variant-numeric:tabular-nums }
+.reader-scale button:hover:not(:disabled) { background:var(--surface); color:var(--accent-ink) }
+.markdown-workspace > .markdown-editor-layout { zoom:var(--reader-scale,1) }
+.markdown-workspace > .markdown-source { font-size:calc(14px * var(--reader-scale,1)) }
+.office-paper.pdf-paper { container-type:size; overflow:auto; overscroll-behavior:contain }
+.office-paper.pdf-paper img {
+  flex:none; margin:auto; height:auto;
+  width:calc(min(100cqw, 100cqh * var(--paper-ratio,1)) * var(--reader-scale,1));
+  aspect-ratio:var(--paper-ratio,auto);
+}

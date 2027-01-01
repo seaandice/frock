@@ -1,0 +1,64 @@
+.account-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: var(--canvas);
+}
+
+.account-panel, .account-admin {
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-4);
+}
+
+.account-panel { width: min(100%, 380px); }
+.account-panel h1, .account-admin h2 { margin: 0; }
+.account-panel form, .account-panel label { display: grid; gap: 8px; }
+.account-panel form { gap: 14px; }
+.account-panel input { min-width: 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; }
+.account-panel small { color: var(--muted); }
+.account-panel button, .account-bar button, .account-admin button, .account-loading button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.account-panel form button, .account-bar button:first-of-type {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.account-panel .account-secondary { margin-top: 12px; }
+.account-screen [role="alert"], .account-admin [role="alert"] { color: var(--danger); }
+
+.account-workspace { height: 100dvh; display: flex; flex-direction: column; }
+.account-workspace > .app-shell { flex: 1; height: auto; min-height: 0; }
+.account-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
+}
+.account-bar strong { overflow-wrap: anywhere; }
+.account-bar [role="status"] { color: var(--muted); }
+.account-loading { padding: 20px; }
+
+.account-admin {
+  position: fixed;
+  z-index: 1000;
+  top: 68px;
+  right: 12px;
+  width: min(540px, calc(100vw - 24px));
+  max-height: calc(100dvh - 84px);
+  overflow: auto;
+  padding: 20px;
+}
+.account-admin header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.account-admin table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.account-admin :is(th, td) { text-align: left; padding: 7px 5px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }

@@ -1,0 +1,20 @@
+button.quick-table-btn {color:var(--accent-ink);flex:none}
+dialog.quick-table {padding:0;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 14px 50px #0003;max-width:95vw}
+.quick-table::backdrop {background:#14213933}
+.quick-table section {padding:18px;width:min(350px,94vw)}
+.quick-table header,.quick-table form,.quick-table label {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.quick-table output {font-size:13px;color:var(--accent-ink)}
+.quick-grid {display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0 8px}
+.quick-table .quick-grid button {border:1px solid var(--border);background:var(--surface-soft);border-radius:4px;width:100%;padding:0;aspect-ratio:1.2;cursor:pointer}
+.quick-table .quick-grid button[data-lit=true] {border-color:var(--accent-ink);background:var(--accent-soft)}
+.quick-table small {font-size:12px;color:var(--muted)}
+.quick-table form {margin-top:14px;font-size:13px}
+.quick-table form label {display:flex;margin:0}
+.quick-table form input[type=number] {width:54px;border:1px solid var(--border);background:var(--surface-soft);color:inherit;padding:6px 3px;border-radius:6px}
+.quick-table form button {padding:6px 9px;font-size:13px}
+.quick-table form button[type=submit] {background:#0673e8;color:white}
+.quick-grid > span {height:14px;border-radius:4px;background:var(--border)}
+.quick-grid > span[data-lit=true] {background:var(--accent-ink)}
+
+.quick-table:lang(en) section {width:min(390px,94vw)}
+.quick-table:lang(en) form {flex-wrap:wrap;row-gap:8px}

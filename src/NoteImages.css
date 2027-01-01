@@ -1,0 +1,19 @@
+.markdown-workspace .moge .note-picture {
+  display:inline-block;vertical-align:middle;max-width:100%;width:auto;
+  max-height:min(480px,58vh);height:auto;object-fit:contain;
+  margin:3px 2px;border-radius:6px;box-shadow:0 0 0 .7px color-mix(in srgb,var(--ink) 9%,transparent);
+  cursor:text;-webkit-user-drag:none
+}
+.markdown-workspace .moge .note-picture:only-child {margin-inline:0}
+.markdown-workspace .moge .note-picture:not([data-state=ready]){
+  font:13px/1.6 var(--prose-font);min-height:22px;min-width:30px;
+  background:var(--soft-fill);padding:1px 6px;color:var(--muted)
+}
+.markdown-workspace .moge .note-picture[data-state=error]{color:var(--danger)}
+.markdown-workspace .moge-cell .note-picture {max-height:210px}
+.markdown-workspace[data-picture-drop=true] {box-shadow:inset 0 0 0 2px var(--accent-outline)}
+.folder-document .picture-drop-caret {
+  position:fixed;z-index:120;width:2px;border-radius:2px;background:var(--accent);
+  box-shadow:0 0 0 1px var(--surface);pointer-events:none
+}
+.folder-document .picture-drop-caret[hidden]{display:none}

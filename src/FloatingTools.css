@@ -1,0 +1,33 @@
+.header-actions:has(.tools-toggle) {position:relative}
+.app-shell .tools-toggle[aria-expanded=true],
+.app-shell .tools-toggle[data-active=true] {color:var(--accent-ink);background:var(--accent-soft)}
+.app-shell .header-actions>.tools-toggle {width:31px;height:29px;border:0;padding:0}
+.app-shell .header-actions>.tools-toggle svg {display:block}
+.tools-flyout {
+  position:absolute;top:calc(100% + 10px);right:0;z-index:12;
+  width:200px;max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain;
+  padding:6px;color:var(--ink);background:var(--surface);border:1px solid var(--border);
+  border-radius:13px;box-shadow:var(--shadow-3);animation:pop-in .12s ease
+}
+.tools-flyout:not([hidden]) {display:grid;gap:1px}
+.app-shell :is(.toolbar,.header-actions,.board-selection) .tools-flyout>button {
+  display:flex;justify-content:flex-start;align-items:center;gap:10px;padding:4px 9px;
+  border:0;border-radius:7px;height:32px;width:100%;font-size:13px;font-weight:400
+}
+.app-shell .tools-flyout>button>span,.app-shell .header-actions .tools-flyout>button>svg {display:block}
+.app-shell .tools-flyout>button>svg {width:16px;height:16px;flex:none}
+.tools-flyout>button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent-ink)}
+.tools-flyout>hr {width:100%;margin:4px 0;border:0;border-top:1px solid var(--border)}
+.stage.board-surface :is(.toolbar,.board-selection):has(.tools-toggle[aria-expanded=true]) {z-index:24}
+.stage.board-surface .toolbar>.tools-toggle[aria-expanded=true]::after {display:none}
+.toolbar .tools-flyout {width:min(184px,calc(100cqw - 18px));max-height:calc(100cqh - 90px);right:50%;translate:50% 0}
+@container board (min-width:520px) and (min-height:458px) {
+  .toolbar .tools-flyout {top:auto;right:auto;bottom:0;left:calc(100% + 10px);translate:none;max-height:calc(50cqh + 50px)}
+}
+.writer-tools[data-simple=true] .writer-menu .narrow-outline {display:flex}
+.writer-tools .writer-menu.writer-insert {width:min(184px,calc(100cqw - 14px))}
+/* Keep the table dialog in the document even when its launcher has closed. */
+.writer-tools .writer-insert[data-open=false]:not(:has(dialog[open])) {display:none}
+.app-shell .tools-toggle[data-icon=more] svg,.writer-tools :is([aria-label="更多文档选项"],[aria-label="More document options"]) svg {stroke-width:3.2}
+.app-shell[data-simple=true] .zoom [data-board-map]:disabled {display:none}
+.board-selection .tools-flyout {width:min(184px,calc(100cqw - 18px));max-height:calc(100cqh - 160px);right:50%;translate:50% 0}

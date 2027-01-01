@@ -1,0 +1,252 @@
+/* World elements scale with the board. Navigation and tool palettes stay screen-sized. */
+.stage.board-surface {
+  --paper:color-mix(in srgb,var(--surface-soft) 76%,var(--surface));
+  --ink-grid:color-mix(in srgb,var(--edge-tone) 20%,var(--paper));
+  --tool-fill:color-mix(in srgb,var(--surface) 95%,transparent);
+  --tool-shadow:0 2px 3px #18202e06,0 5px 14px #18202e0c,0 12px 32px #18202e06;
+  --tool-hover:color-mix(in srgb,var(--ink) 6%,transparent);
+  container:board/size;isolation:isolate;background-color:var(--paper);
+  background-image:radial-gradient(circle,var(--ink-grid) var(--dot),transparent calc(var(--dot) + .36px));
+  overscroll-behavior:contain
+}
+.board-surface[data-pattern=grid] {
+  --rule:color-mix(in srgb,var(--edge-tone) 15%,transparent);
+  background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px),linear-gradient(var(--rule) 1px,transparent 1px)
+}
+.board-surface[data-pattern=plain]{background-image:none}
+.board-surface .card {
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 14%,var(--surface));border-radius:13px;
+  --title-border-offset:1px;
+  box-shadow:0 1px 2px #1722350a,0 4px 9px #14223a07,0 12px 21px #14223a06;cursor:grab;
+}
+.board-surface .card[data-colored=true]{
+  border-color:color-mix(in srgb,var(--tone) 22%,var(--surface));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 4%,var(--surface)),var(--surface) 68%)
+}
+.board-surface .card:hover {
+  border-color:color-mix(in srgb,var(--tone) 52%,var(--surface));
+  box-shadow:0 3px 5px #22375708,0 9px 20px #1325440e
+}
+.board-surface .group {
+  border:1.5px solid color-mix(in srgb,var(--tone) 36%,transparent);
+  background:color-mix(in srgb,var(--tone) 6%,transparent);border-radius:17px
+}
+.board-surface :is(.card-kind,.group-label) {
+  left:3px;transform:none;display:flex;width:max-content;max-width:calc(100% - 5px);
+  height:27px;min-height:0;bottom:calc(100% + 3px);border:0;border-radius:8px;
+  padding:2px 6px;gap:6px;color:var(--body-ink);background:transparent;
+  font-size:13px;font-weight:580;letter-spacing:0
+}
+.board-surface .card-kind>.card-title {font:inherit;color:inherit}
+.board-surface .card-kind>svg {display:none}
+.board-surface .card-kind::before {content:'';width:10px;height:10px;border-radius:3.5px;background:color-mix(in srgb,var(--tone) 20%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--tone);flex:none}
+.board-surface .card-grip {width:16px;height:21px;opacity:0;transition:opacity .16s;margin-right:-3px}
+.board-surface .card:is(:hover,:focus-within,.selected) .card-grip {opacity:.85}
+.board-surface .card-kind:is(:hover,:focus-within),.board-surface .card.selected .card-kind {background:var(--surface);box-shadow:var(--shadow-1)}
+.board-surface .group-label {
+  left:0;background:color-mix(in srgb,var(--tone) 13%,var(--surface));color:color-mix(in srgb,var(--tone) 70%,var(--ink));
+  bottom:calc(100% + 7px);padding-inline:9px;max-width:100%;font-weight:600
+}
+.board-surface .card:has(.card-title-input),.board-surface .group:has(.card-title-input) {z-index:4}
+.board-surface .canvas-node:is(.selected,.connection-target,.origin) {
+  border-color:var(--accent-outline);outline:2px solid var(--accent-outline);outline-offset:0;
+  box-shadow:0 0 0 4px var(--accent-soft),0 6px 16px #23487811
+}
+.board-surface .selected .resize:is(.resize-top-left,.resize-top-right,.resize-bottom-left,.resize-bottom-right)::after {
+  content:'';position:absolute;width:7px;height:7px;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:var(--surface);border:1.5px solid var(--accent);border-radius:3px
+}
+.board-surface[data-overview=true] .canvas-node .resize {display:none}
+.board-surface .frame-preview {border-style:dashed}
+.board-surface .card-text-editor .ProseMirror>p:only-child:has(>.ProseMirror-trailingBreak:only-child)::before {
+  content:var(--card-placeholder,'写点什么…');color:var(--muted);opacity:.7;position:absolute;pointer-events:none;font-weight:400
+}
+/* Thin strokes on screen, generous hit areas for dragging. */
+.board-surface .card-block-layer {inset:-1px}
+.board-surface :is(.edges,.card-block-lines) {stroke-linecap:round;stroke-linejoin:round}
+.board-surface :is(.edge-line,.edge-gap,.edge-preview) {fill:none;pointer-events:none;stroke-width:var(--wire-width)}
+.board-surface .edge-gap {stroke:var(--paper);stroke-width:calc(3.4 * var(--wire-width))}
+.board-surface .edge-hit {stroke-width:var(--wire-hit)}
+.board-surface .edges .edge-label {
+  fill:var(--muted);font:500 12px/1.3 -apple-system,system-ui,sans-serif;
+  stroke:var(--paper);stroke-width:8px;paint-order:stroke;cursor:grab
+}
+.board-surface .edges .edge-selected .edge-line,
+.board-surface .card-block-lines .edge-selected .edge-line {
+  stroke:var(--accent);stroke-width:calc(var(--wire-width) * 1.3)
+}
+.board-surface .edge-selected .edge-arrowhead,.board-surface .edges text.edge-selected {fill:var(--accent)}
+.board-surface .edges[data-tracing=true]>:is(g,text):not(.edge-selected) {opacity:.32}
+.board-surface .canvas-node[data-linked=true] {
+  border-color:var(--accent-outline);box-shadow:0 0 0 2px var(--accent-soft)
+}
+.board-surface .edge-preview {stroke-dasharray:5 5;stroke:var(--accent);stroke-width:calc(var(--wire-width) * 1.18)}
+.board-surface .edge-preview[data-snapped=true] {stroke-dasharray:none}
+.board-surface.mode-pointer:not(.is-connecting) .edges g:hover {opacity:1}
+.board-surface.mode-pointer:not(.is-connecting) .edges g:hover .edge-line {stroke:var(--accent)}
+.board-surface.mode-pointer:not(.is-connecting) .edges g:hover .edge-arrowhead {fill:var(--accent)}
+.board-surface .port {
+  opacity:0;pointer-events:none;box-shadow:0 0 0 1px var(--accent-outline);
+  width:12px;height:12px;background:var(--surface);border:2px solid var(--surface)
+}
+.board-surface .canvas-node:is(:hover,:focus-within) .port,
+.board-surface .port:focus-visible {opacity:1;pointer-events:auto}
+.board-surface .port:is(:hover,:focus-visible) {background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.board-surface .port-indicator {width:10px;height:10px;background:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.board-surface.is-connecting .canvas-node .port {opacity:0}
+.board-surface.mode-link .card-text-editor {pointer-events:none}
+.board-surface .snap-guide {z-index:4;background:#d44e9e}
+.board-marquee {position:absolute;pointer-events:none;z-index:4;background:var(--accent-soft);border:1px solid var(--accent-outline);border-radius:4px}
+.board-surface:is(.space-pan,.mode-hand),.board-surface:is(.space-pan,.mode-hand) .world * {cursor:grab!important}
+.board-surface:is(.space-pan,.mode-hand):active,.board-surface:is(.space-pan,.mode-hand):active .world * {cursor:grabbing!important}
+.board-surface.mode-marquee,.board-surface.mode-marquee .world * {cursor:crosshair!important}
+
+.stage.board-surface :is(.toolbar,.board-selection,.properties,.zoom,.board-float) {
+  border:1px solid var(--border);padding:5px;box-shadow:var(--tool-shadow);
+  border-radius:15px;background:var(--tool-fill);backdrop-filter:blur(16px) saturate(1.4);
+  color:var(--body-ink)
+}
+.stage.board-surface :is(.toolbar,.board-selection,.properties) {
+  top:16px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;width:max-content;
+  max-width:calc(100% - 18px);justify-content:center;align-items:center;gap:3px
+}
+.board-surface .toolbar>button,.board-selection button,.board-surface .zoom button,.board-surface .board-hints button {
+  height:32px;min-width:32px;padding:0 7px;gap:5px;border-radius:10px;font-size:12.5px;flex:none
+}
+.board-surface .toolbar>button:has(span){padding:0 9px}
+.board-surface .toolbar>button:hover:not(:disabled),.board-surface .zoom button:hover:not(:disabled),
+.board-selection button:hover,.board-hints button:hover,.board-float button:hover {background:var(--tool-hover)}
+.board-surface .toolbar>button[aria-pressed=true],.board-surface .toolbar>button[aria-pressed=true]:hover:not(:disabled) {background:var(--ink);color:var(--surface);box-shadow:0 1px 3px #11223a13}
+.stage.board-surface :is(.board-selection,.properties){top:69px;border-radius:12px;gap:2px;padding:4px 6px}
+.board-selection>span:first-child {padding:0 6px;font-size:12px;color:var(--accent-ink);font-weight:550}
+.board-selection button {height:27px;min-width:27px;border-radius:7px;padding:4px}
+.board-selection button:is([aria-label=删除所选],[aria-label="Delete selection"]):hover {background:var(--danger-soft);color:var(--danger)}
+.board-surface .divider {background:var(--border);margin-inline:3px;height:18px;width:1px}
+.board-surface .stage-footer {left:16px;right:16px;bottom:15px;align-items:center}
+.board-surface .zoom {gap:1px;padding:4px;flex-wrap:wrap;justify-content:center;max-width:100%;border-radius:13px}
+.board-surface .zoom button {height:29px;min-width:29px;padding-inline:5px;border-radius:8px}
+.board-surface .zoom button.zoom-value {min-width:47px;font-size:12px;font-weight:520}
+.board-surface .zoom button:is([aria-label="画布背景"],[aria-label="Canvas background"]) svg {stroke-width:2.6}
+.board-surface .zoom button:is([aria-expanded=true],[aria-pressed=true]),.board-pattern [aria-pressed=true] {
+  color:var(--accent-ink);background:var(--accent-soft)
+}
+.board-hints {display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.board-hints span {background:var(--paper);border-radius:7px;padding:2px 3px}
+.board-hints button {background:var(--surface);box-shadow:var(--shadow-1)}
+.board-surface .board-float {position:absolute;bottom:calc(100% + 9px);right:0;max-width:100%;overflow:auto;max-height:calc(100cqh - 136px);z-index:3}
+.stage.board-surface .board-help {left:0;right:auto;min-width:min(225px,100%);padding:13px 16px;font-size:12px}
+.board-help strong {font-size:13px;display:block;margin-bottom:7px}
+.board-help div {display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.board-help kbd {font:12px -apple-system,sans-serif;color:var(--muted)}
+.stage.board-surface .board-pattern {width:147px}
+.board-pattern button {height:30px;width:100%;justify-content:start;gap:10px;padding:0 10px;font-size:13px}
+.stage.board-surface .board-scale {width:190px;padding:10px 11px 7px}
+.board-scale input {width:100%;display:block}
+.board-scale div {display:flex;justify-content:space-between;margin-top:5px}
+.board-scale button {font-size:12px;padding:4px 9px}
+.board-empty {position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:min(360px,90%);text-align:center;pointer-events:none;display:grid;justify-items:center;gap:8px}
+.board-empty strong {font-size:21px;letter-spacing:-.03em}
+.board-empty p {margin:0;color:var(--muted);font-size:13px}
+.board-empty div {margin-top:12px;display:flex;gap:9px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+.board-empty button {font-weight:520;font-size:13px;background:var(--surface);border:1px solid var(--border);height:34px;border-radius:10px;gap:5px;padding:0 13px;box-shadow:var(--shadow-1)}
+.board-empty button:first-child {background:var(--ink);color:var(--surface);border-color:transparent}
+.board-empty button:hover {filter:brightness(.95)}
+.board-surface .context-menu {z-index:12}
+@container board (max-width:650px){
+  .board-surface .toolbar>button span {display:none}
+  .board-surface .toolbar>button:has(span){padding:0 6px}
+  .board-surface .board-hints span {display:none}
+}
+@container board (max-width:445px){
+  .stage.board-surface .toolbar {top:9px;gap:1px}
+  .stage.board-surface .toolbar>button {min-width:27px;width:27px;padding:0;height:28px}
+  .board-surface .board-selection button {min-width:23px;height:24px}
+  .stage.board-surface .board-selection {top:56px;gap:0}
+  .board-surface .stage-footer {left:8px;right:8px;bottom:9px;gap:5px}
+  .board-surface .zoom button {min-width:23px;width:23px;padding:2px}
+  .board-surface .board-hints button {min-width:23px;padding:2px}
+  .stage.board-surface .board-selection>span:first-child {display:none}
+}
+@container board (max-width:260px) {
+  .board-hints {display:none}
+  .stage.board-surface :is(.board-selection,.properties) {top:95px}
+}
+@container board (max-height:440px){
+  .board-empty>svg {display:none}
+  .board-empty strong {font-size:17px}
+}
+@media (prefers-color-scheme:dark) {
+  .stage.board-surface {--paper:color-mix(in srgb,var(--canvas) 80%,var(--surface));--ink-grid:color-mix(in srgb,var(--ink) 16%,var(--paper))}
+}
+
+
+/* One compact tool rail leaves the top edge free for contextual actions. */
+.stage.board-surface:focus {outline:none}
+.stage.board-surface:focus-visible:not([data-pointer-focus]) {box-shadow:inset 0 0 0 1px var(--accent-outline)}
+.board-surface .edges [data-relation=other] {opacity:.27}
+.board-surface .edges [data-relation=direct] .edge-line {stroke:var(--accent-ink)}
+.board-surface .edges [data-relation=direct] .edge-arrowhead,
+.board-surface .edges text[data-relation=direct] {fill:var(--accent-ink)}
+.board-surface .card[data-related=true] {border-color:color-mix(in srgb,var(--accent-outline) 60%,var(--surface))}
+.board-surface .board-create {width:min(192px,calc(100% - 8px));gap:1px;padding:5px;border-radius:12px}
+.board-surface .board-create button {gap:10px;border-radius:8px;font-size:13px;padding:6px 10px}
+.board-surface .board-create button:hover {background:var(--tool-hover)}
+.board-create kbd {font:12px system-ui;color:var(--muted);margin-left:auto}
+.board-surface .board-create button svg {color:var(--muted)}
+.board-surface .single-actions button:first-child {padding-inline:8px;font-size:12px;gap:5px;color:var(--accent-ink)}
+.board-surface .card-kind:not(:hover) .card-grip:not(:focus-visible) {transition:opacity .15s}
+@container board (min-width:520px) and (min-height:458px) {
+  .stage.board-surface .toolbar {
+    top:calc(50% - 8px);left:15px;transform:translateY(-50%);flex-flow:column nowrap;
+    gap:3px;border-radius:16px;width:46px;max-width:none;padding:6px 5px;
+  }
+  .stage.board-surface .toolbar>button {
+    width:34px;height:34px;min-width:0;border-radius:10px;padding:0;position:relative;
+  }
+  .stage.board-surface .toolbar>button svg {width:18.5px;height:18.5px}
+  .stage.board-surface .toolbar>button>span {display:none}
+  .stage.board-surface .toolbar>.divider {width:22px;height:1px;margin:4px 0}
+  .stage.board-surface :is(.board-selection,.properties) {top:15px}
+  .stage.board-surface .board-empty {left:calc(50% + 30px);width:min(380px,calc(100% - 110px))}
+  .stage.board-surface .toolbar>button:is(:hover,:focus-visible):not(:disabled)::after {
+    content:attr(data-tip);position:absolute;left:calc(100% + 15px);top:50%;transform:translateY(-50%);
+    border-radius:7px;color:var(--surface);background:var(--ink);padding:5px 9px;
+    white-space:nowrap;font-size:12px;line-height:18px;pointer-events:none;
+    font-weight:450;letter-spacing:.01em;opacity:0;animation:board-hint .1s ease .32s forwards
+  }
+}
+@keyframes board-hint {to {opacity:1}}
+@media (prefers-color-scheme:dark) {
+  .board-surface .card {box-shadow:0 1px 5px #0002,0 6px 16px #0002}
+  .board-surface .board-empty svg {opacity:.88}
+}
+.stage.board-surface>.edge-choice-toolbar {
+  top:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);
+  background:var(--tool-fill);border:1px solid var(--border);border-radius:13px;
+  padding:4px;box-shadow:var(--tool-shadow);backdrop-filter:blur(12px)
+}
+.board-surface .edge-choice-toolbar .edge-choice-buttons button {
+  flex-direction:row;width:auto;height:30px;gap:5px;padding:0 10px;border-radius:8px;font-size:12px
+}
+@container board (max-width:519px) or (max-height:457px) {
+  .stage.board-surface>.edge-choice-toolbar {top:66px}
+  .board-surface .edge-choice-toolbar .edge-choice-buttons button {padding-inline:8px}
+  .board-surface .edge-choice-toolbar .edge-choice-buttons button span {display:none}
+}
+@container board (max-width:310px) {
+  .stage.board-surface>.edge-choice-toolbar {top:90px}
+}
+.stage.board-surface .board-edge-title {
+  flex-flow:row nowrap;width:min(206px,calc(100% - 8px));align-items:center;
+  height:42px;gap:8px;overflow:hidden;padding:5px 5px 5px 12px;border-radius:12px;color:var(--accent-ink)
+}
+.board-edge-title input {flex:1;min-width:0;font:13px system-ui;background:none;border:none;color:var(--ink);outline:none}
+.stage.board-surface .board-edge-title button {
+  width:29px;height:29px;min-height:0;padding:0;justify-content:center;border-radius:7px;color:var(--accent-ink)
+}
+.stage.board-surface .board-edge-title button:hover {background:var(--accent-soft)}
+:root:lang(en) {--card-placeholder:'Write something…'}
+
+:root:lang(en) .stage.board-surface .board-help {min-width:min(285px,100%)}
+:root:lang(en) .settings-menu.edge-menu {width:min(282px,calc(100% - 8px))}
+:root:lang(en) .settings-menu .edge-choice-buttons button {white-space:normal;line-height:1.2}

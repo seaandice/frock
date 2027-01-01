@@ -1,0 +1,26 @@
+.code-viewer { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.code-scroll {
+  display: flex; flex: 1; min-height: 0; overflow: auto;
+  background: var(--surface);
+  font: 13px/1.7 ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  tab-size: 4;
+}
+.code-gutter {
+  position: sticky; left: 0; z-index: 1; flex: none; margin: 0;
+  padding: 14px 10px 14px 16px; text-align: right;
+  color: var(--muted); background: var(--surface-soft);
+  border-right: 1px solid var(--border); user-select: none;
+}
+.code-body { flex: 1; margin: 0; padding: 14px 18px; }
+.code-body code.hljs { display: block; padding: 0; background: transparent; }
+.code-status { flex: none; padding: 5px 14px; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; }
+.code-scroll .code-gutter,.code-scroll .code-body,.code-scroll .code-body code { font:inherit; white-space:pre; tab-size:4; font-variant-ligatures:none }
+.code-scroll .code-body code.hljs { overflow:visible }
+.code-status,.code-status form { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.code-status form { margin-left:auto }
+.code-status :is(select,input,button) { padding:4px 7px; border:1px solid var(--border); border-radius:7px; background:var(--surface-soft); color:var(--ink); font:inherit }
+.code-status select { max-width:165px }
+.code-status input { width:72px }
+.code-status button { color:var(--accent-ink) }
+
+.code-status:lang(en) input {width:110px}

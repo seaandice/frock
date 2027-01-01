@@ -1,0 +1,59 @@
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body {
+  contain:inline-size;min-width:0;padding:6px 10px 8px;color:var(--body-ink);
+  font:13px/1.68 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere
+}
+.cell-preview .markdown-embedded-document[data-expanded=false] .markdown-embedded-document-body {max-height:142px;overflow:hidden}
+.cell-preview .markdown-embedded-document[data-expanded=true] .markdown-embedded-document-body {max-height:none;overflow:visible}
+.cell-preview .markdown-embedded-document button.cell-expand {
+  display:flex;width:100%;justify-content:flex-start;padding:6px 10px;
+  border-top:1px solid var(--border);color:var(--accent-ink);font-weight:500;border-radius:0
+}
+.cell-preview .cell-expand::after {content:'⌄';margin-left:auto}
+.cell-preview .cell-expand[aria-expanded=true]::after {content:'⌃'}
+.cell-preview .markdown-embedded-document .note-grid {
+  max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  background:var(--surface);border:1px solid var(--border);border-radius:5px;margin:8px 0
+}
+.cell-preview .markdown-embedded-document .note-grid table {border-spacing:0;table-layout:auto;width:max-content;min-width:100%;margin:0}
+.cell-preview .markdown-embedded-document .note-grid table :is(td,th) {
+  width:auto;min-width:70px;max-width:230px;font:12px/1.55 system-ui;
+  padding:6px 9px;white-space:normal;overflow-wrap:anywhere;color:var(--body-ink);border-color:var(--border)
+}
+.cell-preview .markdown-embedded-document .note-grid table th {font-weight:650;background:var(--surface-soft);color:var(--ink)}
+:is(.markdown-embedded-document-body,.moge-layout .moge) .note-code {
+  position:relative;margin:10px 0 15px;min-width:0;max-width:100%;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface-soft);overflow:hidden;text-align:left
+}
+.note-code::before {
+  content:attr(data-label);display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 74px 5px 12px;
+  font:500 11px/1.5 ui-monospace,monospace;color:var(--muted)
+}
+:is(.markdown-embedded-document-body,.moge-layout .moge) .note-code pre {
+  margin:0;overflow:auto;overscroll-behavior-x:contain;padding:5px 12px 12px;border-radius:0;
+  background:transparent;white-space:pre;tab-size:4;overflow-wrap:normal;word-break:normal
+}
+:is(.markdown-embedded-document-body,.moge-layout .moge) .note-code pre code {
+  padding:0;background:transparent;display:block;overflow:visible;color:var(--body-ink);
+  font:13px/1.7 ui-monospace,Menlo,monospace;font-variant-ligatures:none
+}
+.cell-preview .markdown-embedded-document-body .note-code pre code {font-size:12px}
+.note-equation {overflow-x:auto;max-width:100%}
+.cell-preview .markdown-embedded-document-body mark {color:inherit;background:#ffce405e}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body :is(h1,h2,h3,h4,h5,h6) {
+  display:block;line-height:1.45;font-weight:640;color:var(--ink);margin:12px 0 5px;letter-spacing:normal
+}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h1 {font-size:20px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h2 {font-size:17px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h3 {font-size:15px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h4 {font-size:14px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h5 {font-size:13px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body h6 {font-size:12px}
+.cell-preview .markdown-embedded-document .markdown-embedded-document-body>:first-child {margin-top:0}
+.note-code .select-code,.note-grid .select-grid,.code-controls button {
+  color:var(--muted);font:500 12px/1.5 system-ui;padding:3px 8px;white-space:nowrap;user-select:none;-webkit-user-select:none
+}
+.note-code .select-code {position:absolute;right:4px;top:1px}
+.note-grid .select-grid {position:sticky;left:0}
+.note-code pre,.note-grid table,.moge .table-scroll,.moge .table-scroll :is(th,td,p,code),.moge-dialog textarea,.moge .block-input {
+  -webkit-user-select:text;user-select:text
+}

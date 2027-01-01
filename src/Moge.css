@@ -1,0 +1,151 @@
+/* Editing and reading use the same measure, line boxes and heading rhythm. */
+.folder-document[data-writing=true] .markdown-workspace {
+  --page-width:860px;
+  --page-padding:clamp(24px,6cqw,52px);
+  --prose-size:16px;
+  --prose-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",sans-serif;
+  --soft-fill:color-mix(in srgb,var(--ink) 3.8%,var(--surface));
+  --line:color-mix(in srgb,var(--ink) 13%,var(--surface));
+  padding:0;background:var(--surface);color:var(--body-ink);scrollbar-gutter:auto;
+}
+.markdown-workspace[data-moge=true] .markdown-source {
+  width:min(100%,var(--page-width,860px));margin:auto;border:none;border-radius:0;outline:none;
+  background:var(--surface);padding:38px var(--page-padding,24px) 90px;
+  color:var(--body-ink);line-height:1.78;font-family:ui-monospace,Menlo,monospace;tab-size:4
+}
+.folder-document[data-writing=true] .markdown-editor-layout {gap:0;grid-template-rows:1fr}
+.markdown-workspace .markdown-document-count {display:none}
+.markdown-workspace .document-markdown {width:min(100%,var(--page-width));border:none;border-radius:0}
+.markdown-workspace .document-markdown .milkdown {
+  --crepe-font-default:var(--prose-font);--crepe-font-title:var(--prose-font)
+}
+.markdown-workspace .document-markdown .milkdown .ProseMirror[data-md-editor] {
+  font:var(--prose-size)/1.8 var(--prose-font);padding:38px var(--page-padding) 80px;color:var(--body-ink)
+}
+.markdown-workspace .document-markdown.markdown-typewriter .milkdown .ProseMirror[data-md-editor] {padding-block:42cqh}
+.moge-layout .moge {
+  display:flex;flex-direction:column;min-width:0;width:min(var(--page-width),100%);margin-inline:auto;
+  padding:clamp(18px,4cqw,38px) var(--page-padding) 48px;
+  font:var(--prose-size)/1.8 var(--prose-font);color:var(--body-ink);overflow-wrap:anywhere;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+}
+.moge-layout .moge.typewriter {padding-block:42cqh}
+.moge-section {min-width:0;flex:none;scroll-margin-top:24px}
+.moge.focused:focus-within .moge-section:not(:focus-within) {opacity:.38}
+.moge :is(.edit-block,.writing-space) {cursor:text}
+.moge .edit-block {display:flow-root}
+.moge .writing-space {min-height:.9em}
+.moge .moge-section:first-child>.writing-space {min-height:6px}
+.moge .writing-end {flex:1;min-height:100px;color:var(--muted);padding-top:1em}
+.moge .block-input:is(.moge>.block-input,.moge-section>.block-input:first-child) {margin-top:.9em}
+.moge-section:has(>.block-input:first-child)>.edit-block {margin-top:.9em}
+.moge .moge-section :is(h1,h2,h3,h4,h5,h6,p,pre,ol,ul,hr,blockquote) {margin:0}
+.moge .moge-section :is(h1,h2,h3,h4,h5,h6),.moge .block-input:not(.level-0){
+  color:var(--ink);font-weight:660;letter-spacing:-.015em;line-height:1.4;margin-top:.58em;overflow-wrap:break-word
+}
+.moge .moge-section:first-child>.edit-block:nth-child(2) :is(h1,h2,h3,h4,h5,h6),
+.moge .moge-section:first-child>.block-input:nth-child(2),.moge>.block-input:only-child {margin-top:0}
+.moge .moge-section h1,.moge .block-input.level-1 {font-size:1.95em;letter-spacing:-.025em}
+.moge .moge-section h2,.moge .block-input.level-2 {font-size:1.5em}
+.moge .moge-section h3,.moge .block-input.level-3 {font-size:1.25em}
+.moge .moge-section h4,.moge .block-input.level-4 {font-size:1.09em}
+.moge .moge-section h5,.moge .block-input.level-5 {font-size:1em}
+.moge .moge-section h6,.moge .block-input.level-6 {font-size:.94em;color:var(--muted)}
+.moge .moge-section :is(h1,h2),.moge .block-input:is(.level-1,.level-2),
+.markdown-workspace .document-markdown .milkdown .ProseMirror[data-md-editor]>:is(h1,h2) {
+  border-bottom:1px solid var(--line);padding-bottom:.23em
+}
+.moge :is(strong,.prose-bold) {font-weight:670;color:var(--ink)}
+.moge :is(em,.prose-italic) {font-style:italic;font-synthesis:style}
+.moge .prose-strike {text-decoration:line-through}
+.moge :is(mark,.prose-highlight) {color:inherit;background:rgba(255,211,57,.43);border-radius:2px}
+.moge :is(a,.prose-link) {color:var(--accent-ink);text-underline-offset:3px;text-decoration:underline;text-decoration-thickness:1px}
+.moge .moge-section blockquote {padding:0 1em;color:var(--muted);border-left:4px solid var(--line)}
+.moge .edit-block :is(blockquote,li)>p+p {margin-top:.65em}
+.moge .edit-block :is(ol,ul) {padding-left:1.8em}
+.moge .edit-block li {padding-left:.12em}
+.moge .edit-block li::marker {color:var(--muted)}
+.moge .edit-block .task-list-item {list-style:none;margin-left:-1.4em}
+.moge .task-list-item input {vertical-align:middle;margin:0 4px 2px 0;width:14px;height:14px}
+.moge .moge-section hr {border:0;border-top:2px solid var(--line);margin:9px 0}
+.moge .moge-section pre {overflow:auto;white-space:pre;padding:12px 15px;background:var(--soft-fill);border-radius:6px}
+.moge :is(code,.prose-inline) {font:.9em/1.4 ui-monospace,Menlo,monospace;padding:.11em .3em;background:var(--soft-fill);border:1px solid var(--border);border-radius:4px}
+.moge pre code {padding:0;background:transparent;border:0}
+.moge .katex-display {overflow-x:auto;overflow-y:hidden}
+.moge .katex {font-size:1.07em}
+.moge-layout :is(.block-input,.edit-block,.moge-cell) {caret-color:var(--accent-ink)}
+.moge .block-input :is(.cm-editor,.cm-scroller) {
+  font:inherit;letter-spacing:inherit;color:inherit;background:none;overflow:visible;outline:none
+}
+.moge .block-input :is(.cm-content,.cm-line) {padding:0;margin:0;min-height:0;caret-color:var(--accent-ink);font:inherit;letter-spacing:inherit}
+.moge .block-input .cm-content {user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+.moge .block-input .prose-marker {font-weight:400;opacity:.52;color:var(--muted)}
+.moge .block-input:not(.level-0) .prose-marker {font-size:.72em}
+.folder-document .markdown-workspace ::selection,.folder-document textarea::selection {
+  background:color-mix(in srgb,var(--accent) 23%,transparent);color:inherit
+}
+
+/* Only the table scrolls horizontally. Cell menus live in the document portal. */
+.moge .table-block {border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%;margin-block:3px}
+.moge .table-tools,.moge .table-label,.moge .table-actions {display:flex;align-items:center;gap:5px}
+.moge .table-tools {min-height:30px;justify-content:space-between;padding:2px 9px}
+.moge .table-label,.moge .table-button {font:12px/1.6 var(--prose-font);color:var(--muted);white-space:nowrap}
+.moge .table-label svg {width:14px;height:14px}
+.moge .table-button {padding:2px 5px}
+.moge .table-actions {margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
+.moge .table-tools .table-remove {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:25px;
+  margin-left:5px;padding:0;border-radius:6px;transition:background .15s,color .15s
+}
+.moge .table-tools .table-remove:enabled:is(:hover,:focus-visible) {color:var(--danger);background:var(--danger-soft)}
+.moge .table-scroll {overflow:auto;overscroll-behavior-x:contain}
+.moge table {table-layout:auto;width:100%;border-collapse:collapse;font-size:.91em}
+.moge .moge-cell {position:relative;border:1px solid var(--line);vertical-align:middle;min-width:82px;padding:7px clamp(8px,1.5cqw,14px)}
+.moge .moge-cell:first-child {border-left:0}
+.moge .moge-cell:last-child {border-right:0}
+.moge tbody tr:last-child>.moge-cell {border-bottom:0}
+.moge th.moge-cell {font-weight:630;color:var(--ink);background:var(--soft-fill)}
+.moge .moge-cell:not(:has(.cell-preview)) {cursor:text}
+.moge .moge-cell:has(.cell-preview) {min-width:200px}
+.moge .moge-cell:hover {background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.moge .moge-cell:has(>.inline-cell-input) {box-shadow:inset 0 0 0 1.5px var(--accent-outline)}
+.moge .moge-cell>.inline-cell-input {
+  display:block;width:100%;min-height:1.8em;resize:none;outline:none;overflow:hidden;
+  margin:0;padding:0;border:none;box-shadow:none;background:transparent;color:inherit;
+  font:inherit;line-height:inherit;text-align:inherit;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.moge .moge-dots {
+  position:absolute;right:3px;top:3px;z-index:2;width:24px;height:23px;padding:0;
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);opacity:0;
+  pointer-events:none;cursor:pointer;box-shadow:var(--shadow-1);transition:opacity .15s
+}
+.moge-dots svg {width:15px;height:15px}
+.moge .moge-cell:hover>.moge-dots,.moge .moge-dots:is(:focus-visible,[aria-expanded=true]) {opacity:1;pointer-events:auto}
+.moge .moge-dots:hover {color:var(--accent-ink)}
+.moge-pop,.moge-dialog {border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:var(--shadow-3)}
+.moge-pop {position:fixed;z-index:10001;padding:5px;display:grid;min-width:182px;max-height:calc(100vh - 16px);overflow:auto}
+.moge-pop button {justify-content:start;gap:9px;padding:6px 9px;font-size:13px;min-height:32px}
+.moge-pop button .icon {color:var(--muted);width:15px;height:15px}
+.moge-divider {margin:4px;height:1px;background:var(--border)}
+.moge-dialog {padding:20px;width:min(440px,92vw)}
+.moge-dialog::backdrop {background:var(--overlay)}
+.moge-dialog h2 {font-size:17px;margin:0 0 14px}
+.moge-dialog :is(input,textarea) {display:block;width:100%;background:var(--surface);border:1px solid var(--border-strong);border-radius:7px;padding:10px;margin-top:6px;line-height:1.6}
+.moge-dialog footer {display:flex;justify-content:end;margin-top:15px;gap:8px}
+.moge-dialog footer button {padding:6px 14px;background:var(--surface-soft)}
+.moge-dialog footer button:last-child {background:var(--accent);color:white}
+@container writer (max-width:660px){
+  .folder-document[data-writing=true] .markdown-workspace {--page-padding:clamp(13px,5cqw,28px);--prose-size:15px}
+  .moge .moge-section h1,.moge .block-input.level-1 {font-size:1.7em}
+}
+@container writer (max-width:345px){
+  .moge .table-label {font-size:0}
+  .moge .table-tools {padding:2px 4px;gap:0}
+}
+.moge .moge-section blockquote {background:none;border-radius:0}
+.moge .moge-section code {color:inherit}
+.moge .moge-section pre code {color:inherit}
+.moge .edit-block input[type=checkbox] {cursor:pointer}
+.moge .edit-block li:has(>input:checked) {color:var(--muted);text-decoration:line-through}
+.moge .empty-hint {pointer-events:none;font-weight:400;position:absolute;color:var(--muted);top:0;left:1px}
+.moge .block-input {position:relative}

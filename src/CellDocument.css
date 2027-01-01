@@ -1,0 +1,29 @@
+.document-markdown .milkdown :is(td,th) > button.cell-more[hidden] {display:none!important}
+button.cell-floating-action {
+  position:fixed;z-index:10000;padding:7px 13px;box-shadow:0 4px 16px #17264226;
+  color:#075bb9;background:#eaf3ff;border:1px solid #accffc;border-radius:8px;
+  font:600 13px system-ui;cursor:pointer;
+}
+button.cell-floating-action[data-linked=true] {color:#6540a8;background:#f2edff;border-color:#cfc0ef}
+button.cell-floating-action:not(:disabled):hover {background:#086bda;color:white;border-color:#086bda}
+.document-markdown .cell-reference {display:none!important}
+.cell-preview {min-width:0;width:100%;max-width:100%;text-align:left;white-space:normal}
+.cell-preview .markdown-embedded-document {background:color-mix(in srgb,var(--surface) 94%,#9869fa);border:1px solid #9471d832;cursor:default}
+.cell-preview .markdown-embedded-document figcaption {background:none;padding:5px 8px;border:none;color:#8761cf}
+.cell-preview figcaption button.cell-title {overflow-wrap:anywhere;flex:1;min-width:0;display:block;white-space:normal;text-align:left;overflow:hidden;text-overflow:ellipsis;border:0;font-size:12px;font-weight:650;padding:2px}
+.cell-preview .markdown-embedded-document-body {overflow:auto;padding:0 8px;font-size:12px;max-height:150px}
+.cell-preview [data-expanded=true] .markdown-embedded-document-body {max-height:none}
+.document-markdown .cell-preview .markdown-embedded-document-body table {display:table;table-layout:auto;width:100%;min-width:0;margin:4px 0;border-collapse:collapse}
+.document-markdown .cell-preview .markdown-embedded-document-body table :is(th,td) {font-size:12px;line-height:1.55;min-width:52px;height:auto;padding:5px 7px;border:1px solid #9675cd40;white-space:normal;word-break:normal}
+.cell-preview button.cell-expand {font-size:11px;color:#8861cf;padding:4px 9px}
+dialog.cell-dialog {width:min(510px,92vw)}
+.cell-dialog :is(textarea,input:not([hidden])) {min-width:0;color:inherit;border:1px solid var(--border);padding:9px;background:var(--surface-soft);border-radius:8px}
+.cell-dialog textarea {width:100%;height:190px;resize:vertical;display:block;margin:10px 0;font:13px/1.7 ui-monospace,monospace}
+.cell-dialog button {padding:6px 10px;font-size:13px}
+.cell-options {display:flex;gap:5px;color:var(--accent-ink)}
+.document-markdown .milkdown .milkdown-table-block table:has(td > .cell-preview) {
+  table-layout:auto!important;width:100%;
+}
+.document-markdown .milkdown .milkdown-table-block td:has(> .cell-preview) {min-width:194px}
+
+.cell-dialog:lang(en) .cell-options {flex-wrap:wrap}

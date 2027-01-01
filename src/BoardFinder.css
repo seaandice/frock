@@ -1,0 +1,24 @@
+.board-finder {position:relative;display:flex;pointer-events:auto}
+.board-finder .finder-panel {position:absolute;bottom:calc(100% + 12px);right:0;width:min(322px,74vw);max-height:min(53vh,420px);background:var(--surface);color:var(--body-ink);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-3);overflow:auto;padding:8px;z-index:18;font:13px/1.45 -apple-system,"PingFang SC",sans-serif}
+.ic-head .board-finder .finder-panel {bottom:auto;top:100%;right:-50px;max-height:230px}
+.ic-board:has(.finder-panel) .ic-head {overflow:visible;position:relative;z-index:16}
+.finder-panel :is(label,form),.finder-places>div {display:flex;align-items:center;gap:6px;padding:3px 6px}
+.finder-panel label {border-bottom:1px solid var(--border);padding-bottom:6px}
+.finder-panel input {min-width:0;width:0;flex:1;border:none;outline:none;background:none;font-size:13px}
+.finder-places {border-bottom:1px solid var(--border);padding-block:5px;margin-bottom:5px}
+.finder-panel small {color:var(--muted)}
+.board-finder .finder-panel button {width:auto;min-height:26px;max-width:100%;height:auto;display:flex;justify-content:flex-start;text-align:left;gap:6px;border-radius:7px;padding:5px 8px;font-size:13px;overflow:hidden}
+.board-finder .finder-panel button:hover,.board-finder .finder-panel button[aria-selected=true] {background:var(--accent-soft);color:var(--accent-ink)}
+.finder-places>div button:first-child {flex:1}
+.board-finder .finder-results button {flex-direction:column;align-items:stretch;gap:1px;width:100%;font-weight:400}
+.board-finder .finder-results :is(strong,small) {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:450;display:block}
+.finder-results p {text-align:center;color:var(--muted)}
+.ic-stage[data-pattern=plain] {background-image:none}
+.ic-stage[data-pattern=grid] {background-image:linear-gradient(var(--ic-dot) 1px,transparent 1px),linear-gradient(90deg,var(--ic-dot) 1px,transparent 1px)}
+
+.board-surface .zoom .board-finder {position:static}
+.board-surface .zoom .finder-panel {right:0;bottom:calc(100% + 8px);width:min(340px,90cqw);max-height:min(460px,70cqh);overflow:auto}
+:is(.board-surface .zoom,.ic-board .ic-head) .board-finder .finder-panel button {min-width:0;width:auto;height:auto;line-height:1.5;border-radius:7px;white-space:normal}
+:is(.board-surface .zoom,.ic-board .ic-head) .board-finder .finder-results button {display:flex;gap:2px;width:100%;padding:7px 9px;align-items:stretch}
+:is(.board-surface .zoom,.ic-board .ic-head) .board-finder .finder-results :is(strong,small) {min-width:0;max-width:100%;font-size:13px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin:0;display:block}
+:is(.board-surface .zoom,.ic-board .ic-head) .board-finder .finder-results small {color:var(--muted);font-size:11.5px}

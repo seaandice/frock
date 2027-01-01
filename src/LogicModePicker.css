@@ -1,0 +1,20 @@
+.logic-mode-picker[role=group] {
+  display:flex;gap:2px;align-items:center;justify-content:center;
+  min-width:0;max-width:100%;padding:3px;border-radius:9px;
+  background:color-mix(in srgb,var(--ink) 6%,transparent);
+  font:500 12.5px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+.logic-mode-picker button[data-mode] {
+  flex:1 0 auto;display:inline-flex;justify-content:center;align-items:center;
+  gap:5px;height:27px;padding:0 9px;border:0;border-radius:6px;
+  white-space:nowrap;font:inherit;color:var(--body-ink);background:transparent;transition:none;
+}
+.logic-mode-picker button[data-mode][aria-pressed=true] {
+  color:var(--ink);font-weight:600;background:var(--surface);
+  box-shadow:0 1px 3px #1722351c,0 0 0 .5px #1722350d;
+}
+.logic-mode-picker button[aria-pressed=true] svg {color:var(--accent-ink)}
+.logic-mode-picker button[aria-pressed=false]:not(:disabled):hover {
+  background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)
+}
+.logic-mode-picker button[data-mode]:focus-visible {outline:2px solid var(--accent-outline);outline-offset:0}

@@ -1,0 +1,23 @@
+.frock-actions {
+  position:fixed;z-index:2147483646;display:flex;flex-direction:column;
+  min-width:min(212px,calc(100vw - 12px));max-width:calc(100vw - 12px);
+  max-height:calc(100dvh - 12px);padding:5px;border:1px solid var(--border);
+  border-radius:13px;box-shadow:0 2px 5px #0001,0 12px 32px #10182621;
+  background:color-mix(in srgb,var(--surface) 98%,transparent);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  color:var(--ink);overflow:auto;overscroll-behavior:contain;
+  user-select:none;-webkit-user-select:none;scrollbar-width:thin;cursor:default
+}
+.frock-actions>button[role=menuitem] {
+  flex:none;width:100%;height:31px;min-height:31px;display:flex;align-items:center;justify-content:flex-start;
+  gap:10px;border-radius:7px;background:none;color:inherit;border:none;margin:0;
+  font:400 13px/1.25 -apple-system,system-ui,sans-serif;letter-spacing:.01em;padding:0 10px;
+  text-align:left;white-space:nowrap;cursor:default
+}
+.frock-actions>button>svg {color:var(--muted);flex:none}
+.frock-actions>button>kbd {font:12px -apple-system,system-ui,sans-serif;margin-left:auto;padding-left:20px;color:var(--muted)}
+.frock-actions>button[role=menuitem]:disabled {opacity:.42}
+.frock-actions>button[role=menuitem][data-danger] {color:var(--danger)}
+.frock-actions>button[role=menuitem][data-current=true]:not(:disabled) {background:var(--accent);color:white}
+.frock-actions>button[data-current=true]:not(:disabled)>:is(kbd,svg),.frock-actions>button[data-danger]>svg {color:inherit}
+.frock-actions>hr {border:0;background:var(--border);height:1px;flex:none;margin:5px 7px}

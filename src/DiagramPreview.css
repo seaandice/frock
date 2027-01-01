@@ -1,0 +1,23 @@
+svg.diagram-preview {
+  --dp-paper:color-mix(in srgb,var(--surface-soft) 68%,var(--surface));
+  display:block;width:100%;height:clamp(152px,23vh,196px);flex:none;
+  background:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) .7px,transparent .9px)
+    center/13px 13px var(--dp-paper);
+  border:1px solid var(--border);border-radius:11px;text-anchor:middle;
+  font-family:-apple-system,system-ui,"PingFang SC",sans-serif;letter-spacing:normal;
+  stroke-linejoin:round;stroke-linecap:round
+}
+.diagram-preview .dp-wire {color:color-mix(in srgb,var(--body-ink) 65%,var(--surface));fill:currentColor}
+.diagram-preview .dp-node :is(rect,polygon) {
+  vector-effect:non-scaling-stroke;stroke-width:1.2;stroke:var(--dp-color);
+  fill:color-mix(in srgb,var(--dp-color) 12%,var(--surface))
+}
+.diagram-preview .dp-node[data-existing=true] rect,
+.diagram-preview .dp-node[data-existing=true] polygon {stroke-dasharray:3 3;fill:var(--surface-soft)}
+.diagram-preview text {
+  dominant-baseline:central;font-weight:580;fill:color-mix(in srgb,var(--dp-color) 32%,var(--ink))
+}
+.diagram-preview .dp-node[data-existing=true] text,.diagram-preview .dp-detail {fill:var(--muted);font-weight:480}
+.diagram-preview .dp-label {
+  fill:var(--body-ink);font-weight:500;stroke:var(--dp-paper);stroke-width:.55em;paint-order:stroke
+}

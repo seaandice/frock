@@ -1,0 +1,41 @@
+:root {
+  --ink: #111111;
+  --body-ink: #2e2e2e;
+  --muted: #6e6e6e;
+  --surface: #ffffff;
+  --surface-soft: #f5f5f5;
+  --canvas: #fafafa;
+  --canvas-dot: #cfcfcf;
+  --border: #e3e3e3;
+  --border-strong: #c4c4c4;
+  --accent: #111111;
+  --accent-ink: #000000;
+  --accent-soft: #ededed;
+  --accent-outline: #3a3a3a;
+  /* 默认卡片和连线的色调在 canvas.js 里以十六进制重复一份，取色器不能读取 CSS 变量。 */
+  --card-tone: #9a9a9a;
+  --edge-tone: #4a4a4a;
+  --danger: #b3261e;
+  --danger-soft: #fdeceb;
+  --overlay: #11111166;
+  --shadow-1: 0 1px 2px #0000000d, 0 4px 10px #00000014;
+  --shadow-2: 0 3px 12px #0000001f;
+  --shadow-3: 0 6px 18px #00000029;
+  --shadow-4: 0 12px 38px #00000038;
+  --duration: 140ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  font: 14px/1.5 "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--surface-soft);
+  accent-color: var(--accent);
+  font-synthesis: none;
+  scrollbar-color: #cfcfcf transparent;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .36; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-outline); outline-offset: 2px; }
+button, input, textarea { color: inherit; }
+::selection { background: var(--accent); color: var(--surface); }

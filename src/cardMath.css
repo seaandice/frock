@@ -1,0 +1,14 @@
+.card-text-editor .card-formula {max-width:100%;cursor:text}
+.card-text-editor .card-formula.card-display,
+.card-text-editor .card-formula:has(.card-math-source) {
+  display:block;max-width:100%;margin:.35em 0;
+}
+.card-text-editor .card-formula .card-math-source {
+  display:block;box-sizing:border-box;margin:.3em 0;width:100%;min-height:2.25em;resize:vertical;
+  border:1px solid var(--accent-outline);border-radius:6px;padding:5px 7px;
+  color:var(--body-ink);background:var(--surface-soft);
+  font: .94em/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.card-text-editor .card-math-source:focus {outline:1px solid var(--accent)}
+.card-text-editor .card-formula.ProseMirror-selectednode {background:var(--selection);outline:none}
+

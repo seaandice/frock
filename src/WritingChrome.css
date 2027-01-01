@@ -1,0 +1,128 @@
+/* The document shares a single project strip with the window actions. */
+.app-shell[data-compact=true] {
+  --bar-height:48px;
+  --chrome-font:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  --side:color-mix(in srgb,var(--surface-soft) 74%,var(--surface));
+  --hover-bg:color-mix(in srgb,var(--ink) 6%,transparent);
+}
+.app-shell[data-compact=true] > .topbar {
+  height:var(--bar-height);background:var(--side);gap:9px;padding-left:14px;
+  font:13px var(--chrome-font)
+}
+.app-shell[data-compact=true] > .project-fold[aria-expanded=true] {top:9px}
+.app-shell[data-reading=true] .topbar :is(.board-name,.header-actions .saved,[data-action=save],[data-action=saveAs]),
+.app-shell[data-compact=true] .topbar .brand span {display:none}
+.app-shell[data-compact=true] .topbar>.board-name {flex:0 1 clamp(118px,11vw,180px);width:11vw;min-width:65px;margin-left:-9px;font-size:13px;font-weight:500}
+.app-shell[data-compact=true] .topbar>svg {flex:none;color:var(--muted)}
+.app-shell[data-compact=true] .header-actions>button[data-action=save] {width:auto;height:26px;padding:0 13px;color:white;font-size:12px}
+.app-shell[data-compact=true] .header-actions>button[data-action=save] svg {display:none}
+.app-shell[data-compact=true] .header-actions .saved {margin:0 7px;color:var(--muted)}
+.app-shell[data-compact=true] .header-actions .saved.error {color:var(--danger)}
+.app-shell[data-compact=true] .brand-mark {width:22px;height:22px}
+.app-shell[data-compact=true] .topbar .divider {height:16px;margin-right:2px}
+.app-shell[data-compact=true] .topbar .mac-sidebar {color:var(--body-ink);width:29px;height:28px}
+.app-shell[data-compact=true] .mac-sidebar svg {width:17px}
+.app-shell[data-compact=true] .topbar .header-actions {color:var(--body-ink);gap:3px}
+.app-shell[data-compact=true] .header-actions > button,.topbar .ai-trigger button,
+.app-shell[data-compact=true] .project-history > button {
+  width:31px;height:29px;font-size:0;gap:0;padding:0;border:0;color:inherit
+}
+.app-shell[data-compact=true] .header-actions button svg,.topbar .ai-trigger button svg {display:block;width:17px;height:17px}
+.topbar .ai-trigger {display:flex;align-items:center}
+.app-shell[data-compact=true] .window-action[aria-pressed=true] {color:var(--accent-ink)}
+.app-shell[data-compact=true] :is(.tree-row,.project-tab button,.file-chip button,.back-board,.header-actions>button):disabled {opacity:1}
+.app-shell[data-top-folded=true] .workspace > .ai-fab {
+  background:var(--surface);color:var(--muted);border-radius:50%;border:1px solid var(--border);bottom:62px;right:12px;width:32px;height:32px;padding:6px;box-shadow:var(--shadow-1)
+}
+.app-shell[data-top-folded=true] .workspace > .ai-fab span {display:none}
+/* One file strip for each pane. Menus are outside the tabs' scroller. */
+.folder-document[data-writing=true] {container:writer/size;background:var(--surface);--tool-hover:color-mix(in srgb,var(--ink) 6%,transparent)}
+.folder-document .file-strip {position:relative;height:42px;background:var(--surface);gap:8px;padding:0 12px;color:var(--muted);z-index:12}
+.file-strip .back-board {position:relative;font-size:12px;height:27px;padding-inline:6px;margin-right:5px}
+.file-strip .back-board::after {content:'';position:absolute;right:-7px;height:15px;width:1px;background:var(--border)}
+.file-strip .file-scroll {height:100%;gap:0}
+.file-strip .file-chip {position:relative;height:100%;padding-inline:6px;max-width:min(240px,100%)}
+.workspace-files .folder-document .file-strip .file-scroll .file-chip[data-current=true] {background:transparent;color:var(--ink);font-weight:550;box-shadow:none;border-radius:0}
+.folder-document .file-strip .file-chip[data-current=true]::after {content:'';height:2px;background:var(--accent-ink);position:absolute;bottom:0;left:7px;right:6px;border-radius:2px}
+.file-strip .file-chip button:first-child {font-size:12.5px;gap:6px}
+.file-strip .file-chip[data-current=true] button .glyph-markdown {color:var(--accent-ink)}
+.file-strip .file-chip button:nth-child(2) {width:18px;height:18px;padding:0;border-radius:4px;opacity:0;color:var(--muted)}
+.file-strip .file-chip:is(:hover,:focus-within,[data-current=true]) button:nth-child(2) {opacity:.8}
+.file-strip .file-chip button:nth-child(2) svg {color:inherit}
+.file-strip button:hover:not(:disabled) {background:var(--tool-hover,var(--accent-soft))}
+.writer-tools {flex:none;display:flex;align-items:center;gap:3px;color:var(--body-ink)}
+.writer-tools>button {height:29px;min-width:29px;padding-inline:6px;font-size:12px;gap:5px;white-space:nowrap}
+.writer-tools>button[aria-pressed=true],.writer-tools>button[aria-expanded=true] {background:var(--accent-soft);color:var(--accent-ink)}
+.writer-tools .writer-format {font:550 15px -apple-system,sans-serif;gap:3px}
+.writer-tools>i {width:1px;height:16px;background:var(--border);margin:0 5px}
+.writer-tools .writer-menu {
+  position:absolute;top:calc(100% - 2px);right:10px;z-index:5;display:grid;grid-template-columns:1fr;
+  width:min(250px,calc(100cqw - 14px));max-height:calc(100cqh - 52px);overflow:auto;
+  border:1px solid var(--border);padding:6px;gap:1px;border-radius:12px;background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow-3);font:13px/1.5 -apple-system,"PingFang SC",sans-serif;animation:pop-in .12s ease
+}
+.writer-tools .writer-menu>button {justify-content:flex-start;text-align:left;gap:10px;font-size:13px;height:32px;padding:4px 9px;color:inherit;font-weight:400;margin:0;background:none}
+.writer-tools .writer-menu>button:hover:not(:disabled) {background:var(--tool-hover)}
+.writer-tools .writer-menu>button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent-ink)}
+.writer-diagram-label {border-top:1px solid var(--border);margin:4px 3px 0;padding:7px 6px 2px;font-size:11px;color:var(--muted)}
+.writer-menu>button kbd {margin-left:auto;font:12px system-ui;color:var(--muted)}
+.writer-tools .writer-menu hr {width:100%;border:0;border-top:1px solid var(--border);margin:4px 0}
+.writer-tools .writer-menu .moge-modes,.writer-tools .writer-menu .heading-tools,.writer-tools .writer-menu .inline-tools {display:flex;align-items:center;gap:1px;margin:3px;background:var(--surface-soft);color:inherit;border-radius:7px;padding:3px}
+.writer-tools .writer-menu :is(.moge-modes,.heading-tools,.inline-tools) button {flex:1;font-size:12px;padding:4px 1px;margin:0;height:26px;color:inherit}
+.writer-tools .writer-menu .moge-modes button[aria-pressed=true] {color:var(--ink);background:var(--surface);box-shadow:var(--shadow-1)}
+.writer-tools .writer-menu :is(.heading-tools,.inline-tools) button:hover {background:var(--surface)}
+.writer-tools .writer-menu .inline-tools button {font-size:14px}
+.writer-tools .writer-menu .inline-tools [data-format=italic] {font-style:italic}
+.writer-tools .writer-menu .inline-tools [data-format=strike] {text-decoration:line-through}
+.writer-tools .writer-menu .inline-tools [data-format=highlight] {text-decoration:underline 4px #ffcb52;text-underline-offset:-3px}
+.writer-tools .writer-menu .marker {text-align:center;width:17px;color:var(--muted)}
+.writer-tools .writer-menu .narrow-outline {display:none}
+.writer-menu .writer-embeds>div {display:flex;flex-wrap:wrap;margin:4px 0;border-bottom:1px solid var(--border);padding-bottom:6px}
+.writer-tools .writer-menu .document-discard {color:var(--danger)}
+.writer-tools .writer-menu:has(dialog[open]) {background:none;box-shadow:none;border-color:transparent}
+.writer-tools .writer-menu:has(dialog[open])>*:not(dialog){visibility:hidden}
+.writer-tools .quick-table button,.writer-tools .table-export button {display:inline-flex}
+.writer-tools dialog {text-align:left}
+.writer-tools dialog label {font-size:13px}
+.writer-tools dialog button[type=submit],.writer-tools .table-export footer button:last-child:not(:only-child){background:var(--accent);color:white}
+.writing-status {flex:none;display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:0 14px;height:30px;color:var(--muted);font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums;border-top:1px solid var(--border)}
+.writing-status button {height:22px;padding:1px 5px;gap:4px;border-radius:5px;white-space:nowrap}
+.writing-status button:hover:not(:disabled) {background:var(--tool-hover)}
+.writing-status .status-save {margin-left:auto;min-width:65px;justify-content:flex-start;color:var(--accent-ink)}
+.writing-status .status-save:disabled {color:var(--muted);opacity:1}
+.writing-status .status-save[data-error=true] {color:var(--danger)}
+.writing-status .document-save-status {font:inherit;color:inherit}
+.writing-status .reader-scale {background:transparent;gap:1px;padding:0}
+.writing-status .reader-scale button:not(:nth-child(2)) {font-size:15px;min-width:22px}
+.writing-status .reader-scale button:nth-child(2) {min-width:43px}
+.writing-status .exit-zen {color:var(--accent-ink)}
+.app-shell:has(.folder-document[data-zen=true])>:is(.topbar,.project-fold),
+.workspace:has(.folder-document[data-zen=true])>:is(.sidebar,.sidebar-grip,.ai-fab),
+.workspace-files:has(.folder-document[data-zen=true])>:is(.split-grip,.folder-document:not([data-zen=true])),
+.folder-document[data-zen=true]>.file-strip {display:none}
+.workspace .workspace-files>.folder-document[data-zen=true] {position:fixed;inset:0;z-index:90;border:0}
+.folder-document[data-zen=true] .writing-status {border-top-color:transparent}
+@container writer (max-width:680px){
+  .file-strip .back-board span,.writer-tools>button span {display:none}
+  .file-strip .writer-tools {gap:1px}
+  .file-strip .writer-tools>button {min-width:26px;padding:4px}
+  .file-strip .file-chip {padding-inline:1px}
+}
+@container writer (max-width:465px){
+  .folder-document .file-strip {padding-inline:5px;gap:2px}
+  .file-strip .back-board {padding-inline:3px}
+  .file-strip .file-chip button:first-child {padding-inline:3px}
+  .writer-tools>i,.writer-tools>.zen-switch,.file-chip button:first-child svg {display:none}
+  .writing-status {gap:5px;padding-inline:6px}
+}
+@container writer (max-width:365px){
+  .writer-tools>.outline-switch,.writing-status button:first-child span,.writing-status .status-save .document-save-status {display:none}
+  .writer-tools .writer-menu .narrow-outline {display:flex}
+  .writing-status .status-save {min-width:0}
+  .file-strip .back-board {margin-right:1px}
+  .file-strip .back-board::after,.writer-tools .writer-format svg {display:none}
+}
+
+.writer-tools:lang(en) .writer-menu {width:min(288px,calc(100cqw - 14px));grid-template-columns:minmax(0,1fr)}
+.writer-tools:lang(en) .writer-menu>button {min-height:32px;height:auto;white-space:normal}
+.writer-tools:lang(en) .heading-tools button:first-child {flex:1.9}

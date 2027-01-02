@@ -6,6 +6,14 @@
   <img src="docs/images/showcase.png" width="900" alt="A half adder with its editable circuit diagram embedded in a Markdown note" />
 </div>
 
+## frock 1.1 · Build 47
+
+- Press ⌘ and ⇧ together and release both to open Settings. Search and preview local fonts in **Writing & Appearance → Note font**. Code stays monospaced.
+- Press ⌘Q in a note or on a canvas, then click the start and end of an arrow. Click the arrow to change its color, direction or line style. Use ⌘T to frame text and ⌘L to underline it.
+- Fold code blocks, zoom Mermaid diagrams and click below a table or code block to keep writing. On Mac, ⌥⌘Q quits the app.
+
+[Download 1.1](https://github.com/seaandice/frock/releases/tag/v1.1) · [Previous release · Build 34](https://github.com/seaandice/frock/releases/tag/build-34)
+
 ## Get started
 
 Download the Apple silicon build from [Releases](https://github.com/seaandice/frock/releases). It is signed locally and has not been notarized by Apple. To build from source, install Node.js 24, npm, Python 3 and the Xcode command line tools.

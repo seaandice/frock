@@ -3,7 +3,7 @@
   <p><b>在同一个文件夹里写笔记、推公式、画电路。</b></p>
   <p>用 Markdown 记下推导，把想法铺在无限画布上，再把能继续编辑的图放回原文。</p>
   <p>
-    <a href="https://github.com/seaandice/frock/releases"><img alt="Mac Build 34" src="https://img.shields.io/badge/macOS-Build%2034-3765BA?style=flat-square&amp;logo=apple" /></a>
+    <a href="https://github.com/seaandice/frock/releases"><img alt="Mac 1.1" src="https://img.shields.io/badge/macOS-1.1-3765BA?style=flat-square&amp;logo=apple" /></a>
     <img alt="Markdown and KaTeX" src="https://img.shields.io/badge/Markdown-KaTeX-7861B6?style=flat-square&amp;logo=markdown" />
     <img alt="Local first" src="https://img.shields.io/badge/Storage-Local%20first-267C70?style=flat-square" />
     <img alt="中文和英文" src="https://img.shields.io/badge/UI-中文%20%2F%20EN-545E71?style=flat-square" />
@@ -19,6 +19,14 @@
   <a href="examples/自由逻辑图/半加器.md"><img src="docs/images/showcase.png" width="900" alt="frock 的半加器笔记。两路输入分别连接异或门和与门，在正文中直接显示电路图。" /></a>
   <p><sub>在一篇笔记里，从两个输入位追到和与进位。上图可在仓库中的示例项目里重现。</sub></p>
 </div>
+
+## frock 1.1 · Build 47
+
+- **笔记字体**　同时按下 ⌘ 和 ⇧，松开两键后进入「写作外观 → 笔记字体」。搜索并预览本机字体，代码保留等宽排版。
+- **文字批注**　⌘T 框选正文，⌘L 画下划线。在正文或画布按 ⌘Q，依次单击起点和终点。点箭头可以改颜色、方向和虚实。
+- **代码与图表**　折叠代码块，缩放 Mermaid 图。写完代码或表格，点击下方空白处接着写。
+
+[下载 1.1](https://github.com/seaandice/frock/releases/tag/v1.1) · [保留的 Build 34](https://github.com/seaandice/frock/releases/tag/build-34) · [写作指南](docs/writing.md)
 
 <a id="quickstart"></a>
 ## 打开第一份笔记

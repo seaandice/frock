@@ -1,0 +1,57 @@
+.mermaid-measure {
+  position:fixed;top:0;left:0;width:100%;visibility:hidden;pointer-events:none;color-scheme:light
+}
+.markdown-diagram {
+  margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  width:100%;min-width:0;background:var(--surface);cursor:default;
+  font:500 12px/1.5 -apple-system,system-ui,sans-serif;letter-spacing:normal;
+  white-space:normal;user-select:none;-webkit-user-select:none;container:mermaid / inline-size
+}
+.markdown-diagram .diagram-header {
+  display:flex;align-items:center;gap:8px;position:relative;isolation:isolate;
+  padding:5px 7px 5px 11px;color:var(--body-ink);white-space:nowrap
+}
+.markdown-diagram .diagram-name {
+  display:flex;align-items:center;gap:6px;margin-right:auto;font-weight:550
+}
+.markdown-diagram .diagram-name svg {color:var(--muted)}
+.markdown-diagram .diagram-header button {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
+  padding:0;height:24px;min-width:26px;border:0;border-radius:5px;
+  color:var(--body-ink);background:transparent;cursor:pointer;font:inherit
+}
+.markdown-diagram .diagram-header button:enabled:hover {color:var(--accent-ink);background:var(--tool-hover)}
+.markdown-diagram .diagram-header button:disabled {opacity:.35;cursor:default}
+.markdown-diagram .diagram-header button:focus-visible {outline:2px solid var(--accent-ink);outline-offset:-2px}
+.markdown-diagram .diagram-zoom {
+  display:flex;align-items:center;padding:1px;border:1px solid var(--line);
+  border-radius:8px;background:var(--surface);position:relative;z-index:1
+}
+.markdown-diagram .diagram-zoom .diagram-percent {
+  width:46px;font-variant-numeric:tabular-nums;font-weight:550;letter-spacing:normal
+}
+.markdown-diagram .diagram-header .diagram-disclosure {
+  position:static;padding:0 4px;color:var(--muted)
+}
+/* Keep the title and the gap clickable without nesting buttons. */
+.markdown-diagram .diagram-disclosure::before {content:'';position:absolute;inset:0}
+@container mermaid (max-width:300px) {
+  .markdown-diagram .diagram-disclosure span {display:none}
+  .markdown-diagram .diagram-header {gap:4px}
+}
+@container mermaid (max-width:225px) {
+  .markdown-diagram .diagram-name span {display:none}
+  .markdown-diagram .diagram-header {padding-inline:4px;flex-wrap:wrap}
+}
+.markdown-diagram .diagram-body {
+  position:relative;text-align:center;padding:16px;border-top:1px solid var(--line);overflow:auto;max-height:65vh;
+  color:var(--muted);font-weight:400
+}
+.markdown-diagram .diagram-body > img[draggable] {
+  display:block;max-width:none;height:auto;margin:0 auto;border:none;box-shadow:none;cursor:default
+}
+.markdown-diagram .diagram-body > img[data-pan] {cursor:grab}
+.markdown-diagram .diagram-body > img[data-pan]:active {cursor:grabbing}
+@media (prefers-color-scheme:dark) {
+  .markdown-diagram .diagram-body img {filter:invert(1) hue-rotate(180deg)}
+}

@@ -1,6 +1,6 @@
 // IDs and the Chinese scope keys are stable across settings, menus and saved bindings.
 export const commandNames={
-  callout:'Callout',
+  callout:'Callout',question:'Question connector',underline:'Underline annotation',textFrame:'Text frame',
   settings:'Open settings',newProject:'New project',openProject:'Open project',newWindow:'New window',
   save:'Save',saveAs:'Save canvas as',toggleSidebar:'Toggle sidebar',connectServer:'Connect to server',
   openCloud:'Open cloud project',copyCloud:'Copy project to cloud',openMany:'Open in separate windows',
@@ -41,11 +41,13 @@ export const commandNames={
 }
 
 export const shortcutCategories={
+  '批注与连线':'Annotations & connectors','Markdown 正文':'Markdown body',
   '应用与文件':'App & files','编辑':'Edit','文档':'Document','文字格式':'Formatting',
   '查找与选择':'Find & select','代码与行编辑':'Code & lines','表格':'Tables',
   '画布':'Canvas','画布移动':'Move on canvas','AI 助手':'AI assistant','全局':'Global',
   '文件树':'File tree','正文与画布':'Notes & canvas','写作':'Writing','增强编辑':'Enhanced editor',
   '实时与经典':'Live & classic','增强与卡片':'Enhanced & cards','卡片文字':'Card text',
+  '笔记批注与画布':'Note annotations & canvas',
   '查找栏与正文':'Search & notes','连续编辑':'Continuous editor','编辑器':'Editor',
   '笔记正文':'Note body','主画布':'Main canvas','AI 对话':'AI chat','内嵌画布':'Embedded canvas'
 }

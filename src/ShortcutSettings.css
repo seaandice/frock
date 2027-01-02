@@ -8,9 +8,19 @@
 .shortcut-search input {appearance:none;min-width:0;flex:1;background:none;border:none;outline:none;padding:0;color:var(--ink)}
 .shortcut-search input:focus-visible {outline:none}
 .shortcut-filter {font:inherit;background-color:var(--surface);color:var(--body-ink);padding:0 8px;max-width:40%}
+.shortcut-views {display:flex;align-items:stretch;gap:3px;background:var(--surface-soft);margin:12px var(--keys-inset) 0;padding:3px;border-radius:9px}
+.shortcut-views button {
+  min-width:0;flex:1;justify-content:center;align-items:center;gap:6px;
+  padding:5px 4px;border-radius:6px;font-size:12px;line-height:1.4;color:var(--muted);transition:none
+}
+.shortcut-views button span {font-size:11px;font-variant-numeric:tabular-nums}
+.shortcut-views button[aria-pressed=true] {
+  background:var(--surface);color:var(--ink);font-weight:550;
+  box-shadow:0 1px 3px #00000017,0 0 0 1px #00000006
+}
+.shortcut-views button[aria-pressed=true] span {color:var(--accent-ink)}
 .shortcut-hint,.shortcut-confirm {display:flex;align-items:center;gap:6px;margin:6px var(--keys-inset);font-size:12px;line-height:1.55;min-height:26px;color:var(--muted)}
 .shortcut-hint {justify-content:space-between}
-.shortcut-hint span+span {flex:none;font-variant-numeric:tabular-nums}
 .shortcut-hint[data-active=true] {color:var(--accent-ink)}
 .shortcut-hint[data-error=true] {color:var(--danger)}
 .shortcut-confirm {margin-block:10px;padding:9px 10px 9px 12px;border-radius:8px;color:var(--ink);background:var(--surface-soft);min-height:fit-content}
@@ -25,6 +35,7 @@
 .shortcut-list [role=group]+[role=group] {margin-top:10px}
 .shortcut-row {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(92px,max-content) 26px 26px;align-items:center;gap:5px;min-height:43px;padding:6px 0;border-bottom:1px solid var(--border)}
 .shortcut-row:last-child {border-bottom:none}
+.shortcut-row[data-recording=true] .shortcut-label {color:var(--accent-ink)}
 .shortcut-scope {font-size:11.5px;color:var(--muted);margin-right:8px}
 .shortcut-label {padding-right:4px;line-height:1.4;overflow-wrap:anywhere}
 .shortcut-label small {display:block;margin-top:2px;color:var(--muted);font-size:11.5px}
@@ -45,6 +56,7 @@
 @media (max-height:520px) {
   .studio-settings:has(.shortcut-panel) .studio-frame {height:94vh}
   .shortcut-tools {padding-top:9px}
+  .shortcut-views {margin-top:7px}
   .shortcut-hint {margin-block:4px}
   .studio-frame footer.shortcut-footer {padding-block:8px}
 }
@@ -56,9 +68,13 @@
 }
 .shortcut-row:lang(en) .shortcut-scope {max-width:95px;line-height:1.35}
 @media(max-width:640px) {
-  .shortcut-row:lang(en) {grid-template-columns:minmax(0,1fr) auto 24px 24px;row-gap:0}
-  .shortcut-row:lang(en) .shortcut-label {grid-column:1;grid-row:1}
-  .shortcut-row:lang(en) .shortcut-scope {grid-column:1;grid-row:2;max-width:none}
-  .shortcut-row:lang(en) button {grid-row:1/span 2}
-  .shortcut-row:lang(en) .shortcut-key {padding-inline:5px}
+  .shortcut-row {grid-template-columns:minmax(0,1fr) auto 24px 24px;row-gap:0}
+  .shortcut-row .shortcut-label {grid-column:1;grid-row:1}
+  .shortcut-row .shortcut-scope {grid-column:1;grid-row:2;max-width:none}
+  .shortcut-row button {grid-row:1/span 2}
+  .shortcut-row .shortcut-key {padding-inline:5px}
+}
+@media (max-width:410px) {
+  .shortcut-views button {font-size:11px;gap:3px}
+  .shortcut-views:lang(en) button span {display:none}
 }

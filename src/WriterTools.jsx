@@ -7,7 +7,7 @@ import MogeBar from './MogeBar'
 import {countWords} from './writing.js'
 
 export function WriterTools({simple,editor,continuous,canvas,logic,annotate,historyPanel,busy,mode,changeMode,outline,toggleOutline,focusMode,toggleFocus,
-  typewriter,toggleTypewriter,zen,move,blocked,right,insertImage,insertCode,insertTable,embeds,children}){
+  typewriter,toggleTypewriter,zen,move,blocked,right,insertImage,insertCode,insertDiagram,insertTable,embeds,children}){
   useLanguage()
   const [menu,show]=useState('')
   const tools=useRef(null)
@@ -47,8 +47,12 @@ export function WriterTools({simple,editor,continuous,canvas,logic,annotate,hist
     <button type="button" disabled={busy} title={titleWithKey(loc('在光标处插入图片','Insert image at cursor'),'image')} aria-label={loc("插入图片",'Insert image')}
       onClick={action(insertImage)}><Icon name="picture" size={16}/><span>{loc('图片','Image')}</span></button>
     <QuickTable label={loc("表格",'Table')} title={hint('table')?loc('插入表格 · ','Insert table · ')+titleWithKey('3 × 3','table'):loc('插入表格','Insert table')} disabled={busy} prepare={()=>{show('');editor.current?.prepareTable()}} insert={insertTable}/>
-    {(mode===2||continuous&&mode===0)&&<>
+    {mode!==1&&<>
       {simple?<div className="writer-diagram-label">{loc('逻辑图','Diagram')}</div>:<i/>}
+      <button type="button" aria-label={loc('插入 Mermaid 流程图','Insert Mermaid diagram')} title={loc('插入 Mermaid 流程图','Insert Mermaid diagram')} disabled={busy}
+        onClick={action(insertDiagram)}><Icon name="flowchart" size={16}/>{simple&&loc('Mermaid 流程图','Mermaid diagram')}</button>
+    </>}
+    {(mode===2||continuous&&mode===0)&&<>
       <button type="button" aria-label={loc("插入电路图",'Insert circuit')} title={loc("插入电路图",'Insert circuit')} disabled={busy}
         onClick={action(logic)}><Icon name="logicGate" size={16}/>{simple&&loc('电路图','Circuit')}</button>
       <button type="button" aria-label={loc("插入白板",'Insert whiteboard')} title={titleWithKey(loc('插入白板','Insert whiteboard'),'canvas')} disabled={busy}

@@ -1,7 +1,7 @@
 import {t} from './i18n.js'
 import {useSyncExternalStore} from 'react'
 import {recall,remember,flushPositions} from './readingPosition.js'
-import {commands,conflictsFor,defaults,fromEvent,keyLabel,menuIds,nativeKey,restoreOverrides,validateShortcut,withShortcut} from './shortcutKeys.js'
+import {commands,conflictsFor,defaults,fromEvent,keyLabel,menuIds,nativeKey,restoreOverrides,settingsChord,validateShortcut,withShortcut} from './shortcutKeys.js'
 
 export {commands,fromEvent,keyLabel,validateShortcut}
 const storage='@shortcuts'
@@ -45,6 +45,9 @@ function commit(next){
 export function setShortcut(id,combo){commit(withShortcut(active,id,combo))}
 export function resetShortcuts(){commit({...defaults})}
 window.frockShortcutLabel=hint
+window.addEventListener('frock-settings-chord',()=>{
+  if(!recording&&active.settings===settingsChord)window.dispatchEvent(new Event('frock-settings'))
+})
 window.addEventListener('frock-shortcuts-changed',e=>{
   active=restoreOverrides(e.detail)
   announce()

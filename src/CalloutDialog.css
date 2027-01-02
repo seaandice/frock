@@ -26,6 +26,12 @@
   padding-inline:2px;text-decoration:underline wavy var(--co-stroke) 1.5px;text-underline-offset:4px;
   text-decoration-skip-ink:none;background:linear-gradient(transparent 38%,color-mix(in srgb,var(--co-stroke) 16%,transparent) 38% 76%,transparent 76%)
 }
+.callout-preview .co-preview-underline {
+  max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;
+  max-height:7.2em;overflow:auto;line-height:1.8;
+  text-decoration:underline solid var(--co-stroke) 1.5px;
+  text-decoration-skip-ink:none;text-underline-offset:.2em
+}
 .callout-segment {
   display:inline-flex;padding:3px;gap:2px;background:var(--surface-soft);border-radius:9px
 }

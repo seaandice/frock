@@ -9,8 +9,14 @@
   font:500 12px ui-monospace,Menlo,monospace;padding-left:6px;min-width:0;text-overflow:ellipsis
 }
 .moge .code-controls input:focus {outline:1px solid var(--border-strong);background:var(--surface)}
-.moge .code-controls button,.moge .table-actions {opacity:0;transition:opacity .15s}
-.moge :is(.fenced-editor,.table-block):is(:hover,:focus-within) :is(.code-controls button,.table-actions) {opacity:1}
+.moge .code-controls button:not(.code-disclosure),.moge .table-actions button:not(.table-exit) {opacity:0;transition:opacity .15s}
+.moge .table-actions .table-exit {order:1;border-radius:5px}
+.moge .code-controls .code-disclosure {order:1}
+.moge .fenced-editor[data-folded=true] {border:0;border-radius:9px;background:transparent}
+.moge .fenced-editor[data-folded=true] .code-controls {padding:0}
+.moge .fenced-editor[data-folded=true] .code-controls > :not(.code-disclosure),
+.moge .fenced-editor > [hidden] {display:none}
+.moge :is(.fenced-editor,.table-block):is(:hover,:focus-within) :is(.code-controls button,.table-actions button) {opacity:1}
 .moge .code-controls button:hover,.moge .table-actions button:hover {color:var(--accent-ink);background:var(--surface)}
 .moge .fenced-editor .cm-editor {font:13.5px/1.68 ui-monospace,Menlo,monospace;letter-spacing:normal;color:var(--body-ink);outline:none;overflow-wrap:normal}
 .moge .fenced-editor .cm-scroller {font:inherit;max-height:min(60vh,660px);overflow:auto}
@@ -22,7 +28,7 @@
 .moge .fenced-editor .cm-cursor {border-color:var(--accent-ink)}
 .moge .fenced-editor .cm-placeholder {color:var(--muted)}
 @media (hover:none) {
-  .moge .code-controls button,.moge .table-actions {opacity:1}
+  .moge .code-controls button:not(.code-disclosure),.moge .table-actions button:not(.table-exit) {opacity:1}
 }
 .moge .fenced-editor .tok-keyword {color:#b02d4c}
 .moge .fenced-editor :is(.tok-atom,.tok-bool,.tok-number,.tok-literal,.tok-meta,.tok-typeName) {color:#05649a}

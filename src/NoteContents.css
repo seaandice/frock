@@ -1,6 +1,6 @@
 .cell-preview .markdown-embedded-document .markdown-embedded-document-body {
   contain:inline-size;min-width:0;padding:6px 10px 8px;color:var(--body-ink);
-  font:13px/1.68 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere
+  font:13px/1.68 var(--prose-font,system-ui,"PingFang SC",sans-serif);overflow-wrap:anywhere
 }
 .cell-preview .markdown-embedded-document[data-expanded=false] .markdown-embedded-document-body {max-height:142px;overflow:hidden}
 .cell-preview .markdown-embedded-document[data-expanded=true] .markdown-embedded-document-body {max-height:none;overflow:visible}
@@ -16,7 +16,7 @@
 }
 .cell-preview .markdown-embedded-document .note-grid table {border-spacing:0;table-layout:auto;width:max-content;min-width:100%;margin:0}
 .cell-preview .markdown-embedded-document .note-grid table :is(td,th) {
-  width:auto;min-width:70px;max-width:230px;font:12px/1.55 system-ui;
+  width:auto;min-width:70px;max-width:230px;font:12px/1.55 var(--prose-font,system-ui);
   padding:6px 9px;white-space:normal;overflow-wrap:anywhere;color:var(--body-ink);border-color:var(--border)
 }
 .cell-preview .markdown-embedded-document .note-grid table th {font-weight:650;background:var(--surface-soft);color:var(--ink)}
@@ -24,8 +24,13 @@
   position:relative;margin:10px 0 15px;min-width:0;max-width:100%;border-radius:6px;
   border:1px solid var(--border);background:var(--surface-soft);overflow:hidden;text-align:left
 }
-.note-code::before {
-  content:attr(data-label);display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 74px 5px 12px;
+.note-code-tools {display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+:is(.markdown-embedded-document-body,.moge-layout .moge) .note-code:has(.note-code-tools[data-folded=true]) {
+  border:0;border-radius:9px;background:transparent
+}
+.note-code-tools[data-folded=false] {padding:2px 6px 2px 12px}
+.note-code-tools > span {
+  min-width:0;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
   font:500 11px/1.5 ui-monospace,monospace;color:var(--muted)
 }
 :is(.markdown-embedded-document-body,.moge-layout .moge) .note-code pre {
@@ -49,10 +54,9 @@
 .cell-preview .markdown-embedded-document .markdown-embedded-document-body h5 {font-size:13px}
 .cell-preview .markdown-embedded-document .markdown-embedded-document-body h6 {font-size:12px}
 .cell-preview .markdown-embedded-document .markdown-embedded-document-body>:first-child {margin-top:0}
-.note-code .select-code,.note-grid .select-grid,.code-controls button {
+.note-code .select-code,.note-grid .select-grid,.code-controls button:not(.code-disclosure) {
   color:var(--muted);font:500 12px/1.5 system-ui;padding:3px 8px;white-space:nowrap;user-select:none;-webkit-user-select:none
 }
-.note-code .select-code {position:absolute;right:4px;top:1px}
 .note-grid .select-grid {position:sticky;left:0}
 .note-code pre,.note-grid table,.moge .table-scroll,.moge .table-scroll :is(th,td,p,code),.moge-dialog textarea,.moge .block-input {
   -webkit-user-select:text;user-select:text

@@ -8,6 +8,8 @@ import {memo,useEffect,useLayoutEffect,useMemo,useReducer,useRef,useState} from 
 import {createPortal} from 'react-dom'
 import {arrowHead,colorOf,edgePath,id,markdownLinks} from './canvas'
 import {layoutEdges} from './edgeLayout'
+import CanvasQuickMarks from './CanvasQuickMarks'
+import {canvasExtents,canvasMarks} from './canvasMarks'
 import {markdownHeading} from './cardTitles'
 import {align} from './align'
 import {attachCanvas} from './inlineSession'
@@ -51,7 +53,7 @@ function RemoveEmbed({session,removeEmbed}){
     disabled={waiting||!!blocked} onClick={remove}><Icon name="trash" size={16}/></button>
 }
 
-export default function InlineCanvas({path,load,open,openDocument,desktop,removeEmbed}) {
+export default function InlineCanvas({path,load,open,openDocument,desktop,removeEmbed,onExit}) {
   useLanguage()
   const [session,setSession]=useState(null)
   const [error,setError]=useState('')
@@ -72,7 +74,7 @@ export default function InlineCanvas({path,load,open,openDocument,desktop,remove
     }
   },[path,desktop,load])
   return session ? <Board key={session.file.path} s={session} open={()=>open(path)} openDocument={openDocument}
-    removeEmbed={removeEmbed}/> : <div className="ic-status">{error || t("正在加载画布…", "Loading canvas…")}
+    removeEmbed={removeEmbed} onExit={onExit}/> : <div className="ic-status">{error || t("正在加载画布…", "Loading canvas…")}
       {error&&removeEmbed&&<RemoveEmbed removeEmbed={removeEmbed}/>}
     </div>
 }
@@ -127,7 +129,7 @@ function PendingEdge({stage,nodes,edges,source,view,arrowSize}) {
   </g>
 }
 
-function Board({s,open,openDocument,removeEmbed}) {
+function Board({s,open,openDocument,removeEmbed,onExit}) {
   useShortcuts()
   const prefs=useSettings()
   const key='inline:'+s.file.path
@@ -186,7 +188,7 @@ function Board({s,open,openDocument,removeEmbed}) {
     return ()=>el.close()
   },[expanded,placeholder])
 
-  function fit(node,group=s.doc.nodes){
+  function fit(node,group=canvasExtents(s.doc)){
     const {w,h}=sizeOf(stage.current)
     const fitted=fitNodes(node?[node]:group,w,h,node?2:1.25)
     setView(node?readingView(fitted,node,w,h):fitted)
@@ -201,12 +203,13 @@ function Board({s,open,openDocument,removeEmbed}) {
       if(old&&old.w===w&&old.h===h)return
       size.current={w,h}
       if(old)setView(v=>{
-        const fitted=fitNodes(s.doc.nodes,old.w,old.h)
+        const content=canvasExtents(s.doc)
+        const fitted=fitNodes(content,old.w,old.h)
         if(Math.abs(fitted.k-v.k)<.001&&Math.abs(fitted.x-v.x)<1&&Math.abs(fitted.y-v.y)<1)
-          return fitNodes(s.doc.nodes,w,h)
+          return fitNodes(content,w,h)
         return {...v,x:v.x+(w-old.w)/2,y:v.y+(h-old.h)/2}
       })
-      else if(!recall(key).view)setView(fitNodes(s.doc.nodes,w,h))
+      else if(!recall(key).view)setView(fitNodes(canvasExtents(s.doc),w,h))
     }
     resize()
     const observer=new ResizeObserver(resize)
@@ -459,6 +462,11 @@ function Board({s,open,openDocument,removeEmbed}) {
     if(e.target.tagName==='BUTTON'&&e.key!=='Escape')return
     const step=e.shiftKey?10:1
     const direction={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
+    if(onExit&&e.target===stage.current&&!expanded&&!selected&&!activeEdge&&!drag.current&&!e.shiftKey&&!e.altKey&&
+      ((!mod&&direction?.[1])||(mod&&e.key==='Enter'))&&onExit(e.key==='ArrowUp'?-1:1,e)!==false){
+      e.preventDefault()
+      return
+    }
     if(e.key==='Escape'){
       if(drag.current){drag.current=null;setPreview(null)}
       else if(source)link(false)
@@ -529,7 +537,7 @@ function Board({s,open,openDocument,removeEmbed}) {
       }}>
       {logic?<LogicBoard inline doc={s.doc} view={view} setView={setView} history={history}
         change={next=>s.change(next)} selection={selection} select={select}/>:<>
-      {!nodes.length&&<div className="ic-empty">
+      {!nodes.length&&!canvasMarks(s.doc).length&&<div className="ic-empty">
         <div><Icon name="board" size={23}/></div><b>{t("双击空白处新建卡片", "Double-click empty space to create a card")}</b>
         <span>{t("拖动空白处平移，双指捏合或 ⌘ 滚动缩放", "Drag empty space to pan. Pinch or ⌘-scroll to zoom.")}</span>
       </div>}
@@ -582,6 +590,9 @@ function Board({s,open,openDocument,removeEmbed}) {
           </div>
         })}
       </div>
+      <CanvasQuickMarks stage={stage} doc={s.doc} view={view} onChange={next=>s.change(next)}
+        passive={!!(panning||linking||editing)} blocked={!!(editingEdge||menu||preview||s.error)}
+        onActivate={()=>{select(null);choosePan(false)}}/>
       {overview&&!panning&&!source&&!preview&&!menu&&
         <OverviewPeek key={String(expanded)} stage={stage} byId={byId} view={view}/>}
       {preview?.guides?.map(({axis,line})=><i key={axis} className={'snap-guide '+axis} style={{[axis==='x'?'left':'top']:view[axis]+line*k}}/>)}

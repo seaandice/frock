@@ -52,7 +52,7 @@ export const englishTopics={
     steps:[
       'Open an .md file and choose Live editing under More document options. See headings and lists as you type. Select text and click Aa to format it.',
       'Switch to Source to check list indentation, link paths or code fences. Return to Live editing when finished.',
-      'To add a web page, video or flowchart, choose Enhanced, then open More document options to pick what to insert.'
+      'To add a web page or video, choose Enhanced, then open More document options to pick what to insert.'
     ]
   },
   cards:{
@@ -107,21 +107,30 @@ export const englishTopics={
     title:'Write lists, tasks, formulas and code blocks',
     summary:'Enter math and check automatic list continuation and code fences.',
     figure:'Choose Insert → Code block. A labeled code area appears below the list and task.',
-    keywords:'Markdown .md LaTeX math formula inline display cards auto indent line break backticks quote syntax - Python',
+    keywords:'Markdown .md Mermaid flowchart collapse select all code LaTeX math formula inline display cards auto indent line break backticks quote syntax - Python',
     steps:[
       'In Live editing, start a line with a dash and a space to make a list. Start tasks with “- [ ] ”. With automatic continuation on, press Return for another item or Return on an empty item to end the list.',
       'In Live editing or a card, type $x^2$ for inline math. For a display equation, type $$ on a separate line, press Return, enter \\frac{a}{b} and press ⌘Enter. Click a formula to edit it. You can also use Insert in a note.',
-      'In Live editing, start a line with three backticks to insert a closing line automatically. Add a language such as python if needed, then press Return. Use the exit code block shortcut to resume writing. To repair an unfinished block in an older note, place the cursor on the last line of code and click “End code here”.',
+      'In Live editing, start a line with three backticks to insert a closing line automatically. Add a language such as python if needed, then press Return. Press ⌘Enter or click Write below to resume writing. At the end of a note, you can also click the blank space below the code. To repair an unfinished block in an older note, place the cursor on the last line of code and click “End code here”.',
+      'Use ⌘A inside a code block to select its contents. Click Collapse code to keep just the language and line count. Click Expand code to continue editing.',
+      'Choose Insert → Mermaid diagram or set the language to mermaid. The preview updates as you edit. Collapse code to see just the diagram, or collapse the diagram to see just the code.',
+      'Use − and + above the diagram to zoom. Click the percentage to reset to 100%. Drag a large diagram to see more of it. Each diagram remembers its own zoom level.',
       'If completion fails, check continuous editing, automatic list and quote continuation, and code fence completion in Editing & Saving.'
     ],
     example:'- Read the first section\n- [ ] Repeat the trial\n\n```python\nprint(42)\n```'
   },
   callouts:{
     title:'Connect a passage to a note box or another passage',
-    summary:'Mark a phrase and draw an arrow to an explanation or related text.',
+    summary:'Frame a passage, connect frames with curved arrows, or add an explanation.',
     figure:'A wavy line marks XOR. An arrow points to the sum formula in a colored box.',
-    keywords:'callout marker box border arrow fill highlight link annotation underline',
+    keywords:'callout marker box border arrow fill highlight link annotation underline question line canvas text frame align snap dashed solid color direction reverse',
     steps:[
+      'Select a passage in Markdown and use the text frame shortcut. The frame follows the text as it wraps. For a free frame, press the shortcut first, then move and click or drag with the left button. Drag an edge to move a frame or a corner to resize it. Either adjustment makes it a free frame.',
+      'Guides appear near other frames. When a dot lights up near an edge, click to snap the start or end of a connector to it. Hold ⌥ while clicking to bypass snapping for that endpoint. Deleting a frame keeps its text and arrows.',
+      'Click a frame border or arrow to pick a color and a solid or dashed stroke. Use the multicolor button to enter a HEX value. Arrows can point forward, backward, both ways or neither without moving either endpoint. Press Esc or click outside to close. Canvas question connectors use the same controls.',
+      'In a note or on a canvas, use the question line shortcut. Click once to set the start, move the pointer to preview the curve, and click again to set the end. Press Esc to cancel. Click a line to drag its endpoints or press Delete to remove it. Other Markdown modes switch to Live for annotations.',
+      'Use the underline shortcut and drag across text, or select text first and use the shortcut. Double-click an underline to change its color or remove it. On a canvas, drag below the text to draw a horizontal line fixed to the canvas.',
+      'On Mac, ⌘Q draws a line and ⌥⌘Q quits frock by default. You can change both in shortcut settings.',
       'Select text in Live, then right-click and choose Callout or use Insert → Callout. Choose Box or Wavy line. Pick a preset or set the border and fill separately.',
       'For a new note, type an explanation in Note box, choose its alignment and click Add callout. For a second passage, choose Existing text → Select target text. Select the passage and click Connect.',
       'Click a note box or double-click a mark to edit or remove the callout. Removing it keeps the original text. ⌘-click a linked passage to jump to the other end.',
@@ -146,6 +155,7 @@ export const englishTopics={
     keywords:'more menu import rows columns header .md delete table trash undo',
     steps:[
       'In Live editing, choose Insert → Table and set the rows and columns. Use the shortcuts below to move between cells.',
+      'Press ↑ in the header or ↓ in the last row to move outside the table. To continue below it, click the blank area or Write below, or press ⌘Enter in any cell.',
       'Open the menu in a body cell to convert it to a Markdown document or import a Markdown file. These actions only appear in body cells.',
       'For a linked cell, open its document in the other pane or unlink it using the menu. The same menu lets you insert rows and columns.',
       'Click the trash icon at the top right of a table to delete it. Linked notes stay in their own files. In Enhanced mode, hover over the table or click a cell to show the button. Press ⌘Z immediately to undo.'
@@ -168,7 +178,7 @@ export const englishTopics={
     figure:'In Writing & Appearance, try ivory paper and Songti. Adjust the font size and check the preview.',
     keywords:'line height theme light dark font size background outline zen typewriter',
     steps:[
-      'In Writing & Appearance, choose the paper and body font. Use the sample to adjust text size, line height, page width and code size.',
+      'In Writing & Appearance, open Note font and search your Mac’s fonts by name. Pick a font to preview it, then click Note font to close the list. Body text, headings and tables use the chosen font. Code keeps its monospace font. You can also adjust the font size, line height, page width, code size and paper.',
       'In Live editing, enable Focus mode or Typewriter mode under More document options. Open the outline to navigate headings.',
       'Use Zen writing to hide the interface. Press Esc to leave.'
     ]
@@ -229,7 +239,7 @@ export const englishTopics={
     figure:'Search for Open settings, click the shortcut and press a new combination. Esc cancels.',
     keywords:'custom hotkeys keyboard keys shortcuts settings conflict',
     steps:[
-      'Open Shortcuts and search by command or key. Check where the command works. For example, notes and canvases have separate search commands.',
+      'Open Settings → Shortcuts and find text frames, question connectors and underlines at the top. Search by command or key, choose a category, or filter for customized or unassigned commands.',
       'Click a shortcut and press a new key combination. Press Esc to cancel. If the shortcut is already in use, Replace removes it from the original command.',
       'Use the restore button on a row to reset one command, or restore all defaults. The shortcuts shown in this guide follow your settings.'
     ]

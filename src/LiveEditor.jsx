@@ -12,11 +12,13 @@ import {classHighlighter} from '@lezer/highlight'
 import {HeadingIndex} from './HeadingIndex'
 import CalloutControls from './CalloutControls'
 import {calloutLayer} from './calloutMarks.js'
+import {quickMarks} from './quickMarks.js'
 import {calloutHistory,calloutItems,replaceCallouts} from './calloutState.js'
-import {CALL_OUT_MARKER,readCallouts,writeCallouts} from './calloutData.js'
+import {CALL_OUT_MARKER,mapCallouts,readCallouts,writeCallouts} from './calloutData.js'
 import {startEquation,exitEquation,insertFormula} from './liveMath'
 import {liveDecorations} from './liveDecorations'
-import {fenceCompletion,liveFenceBoundary,enter,tab,backspace,codeBlock,insertBlock,format,afterFence,replace,fenceAt,toggleTask,unwrapPaste} from './liveCommands'
+import {bindBlockExit,codeExitState,noteBody,pendingLine,clearEmptyLine,leaveBlock,tableBoundary} from './codeExit'
+import {fenceCompletion,liveFenceBoundary,enter,tab,backspace,codeBlock,insertBlock,insertDiagram,format,afterFence,replace,fenceAt,toggleTask,unwrapPaste,selectLiveRegion} from './liveCommands'
 import {bindRegion} from './regionSelect'
 import {inputText} from './writing'
 import {sourceRange} from './ai/assistant'
@@ -42,6 +44,8 @@ function keyset(ctx){
     {key:'Enter',run:v=>startEquation(v)||enter(v,ctx.current.prefs)},
     {key:'Shift-Enter',run:v=>enter(v,ctx.current.prefs,true)},
     {key:'Mod-Enter',run:v=>exitEquation(v)||afterFence(v)||toggleTask(v)},
+    {key:'ArrowDown',run:v=>!ctx.current.sourceMode&&leaveBlock(v,1)},
+    {key:'ArrowUp',run:v=>!ctx.current.sourceMode&&leaveBlock(v,-1)},
     {key:'Backspace',run:backspace},
     {key:'Tab',run:v=>tab(v),shift:v=>tab(v,true)},
     {key:'Mod-Alt-c',run:codeBlock},{key:'Mod-Shift-k',run:codeBlock},
@@ -105,7 +109,7 @@ function surface(source,decorations){
     EditorState.phrases.of(uiLanguage()==='en'?{}:labels),
     placeholder(loc('写下想法，或粘贴 Markdown…','Write an idea or paste Markdown…')),
     EditorView.contentAttributes.of({'aria-label':source?loc('Markdown 源码','Markdown source'):loc('连续编辑正文','Continuous text editor'),autocorrect:'off',autocapitalize:'off',spellcheck:'false'}),
-    source?highlightActiveLine():[liveFenceBoundary,decorations]]
+    source?highlightActiveLine():[liveFenceBoundary,tableBoundary,decorations]]
 }
 
 // One CodeMirror document owns the entire Markdown string, selection and undo history.
@@ -115,17 +119,24 @@ export default function LiveEditor(props){
   const {ref,fileKey,text,readOnly,sourceMode,prefs,outline,focusMode,typewriter}=props
   const root=useRef(null),mount=useRef(null),editor=useRef(null),ctx=useRef(props)
   const decorations=useRef(null),callouts=useRef(null)
+  const markTool=useRef(null)
+  const {pendingMark}=props
   useLayoutEffect(()=>{ctx.current=props})
   useImperativeHandle(ref,()=>({
     assistantSelection(raw){
       const view=editor.current
       if(!view || view.state.selection.ranges.length!==1) return null
       const {from,to}=view.state.selection.main
-      return from!==to && view.state.doc.toString()===inputText(raw) ? sourceRange(raw,from,to) : null
+      const gap=pendingLine(view.state)
+      const pos=p=>gap&&p>gap.from?p-Math.min(p-gap.from,gap.to-gap.from):p
+      return pos(from)!==pos(to) && noteBody(view.state)===inputText(raw) ? sourceRange(raw,pos(from),pos(to)) : null
     },
     assistantApply({from,to,insert,before}){
       const view=editor.current
-      return !!view && !view.composing && view.state.doc.toString()===before && replace(view,from,to,insert)
+      if(!view||view.composing||noteBody(view.state)!==before)return false
+      const gap=pendingLine(view.state)
+      const pos=p=>gap&&p>=gap.from?p+gap.to-gap.from:p
+      return replace(view,pos(from),pos(to),insert)
     },
     callout:()=>callouts.current?.open(),
     format:name=>format(editor.current,name),
@@ -140,11 +151,15 @@ export default function LiveEditor(props){
       const table=serialize([row.map((_,i)=>loc('列 ','Column ')+(i+1)),...Array(rows-1).fill(row)],row)
       return insertBlock(editor.current,table)
     },
-    insertBlock:(lang,value)=>insertBlock(editor.current,'```'+lang+'\n'+value+'\n```'),
+    insertBlock(lang,value){
+      const body='```'+lang+'\n'+value+'\n```'
+      return lang==='mermaid'?insertDiagram(editor.current,body):insertBlock(editor.current,body)
+    },
     contextAt:()=>editor.current?.state.selection.main.empty?'caret':'selected'
   }),[])
   useLayoutEffect(()=>{
-    decorations.current=[liveDecorations(ctx),calloutLayer(id=>callouts.current?.open(id))]
+    markTool.current=quickMarks(callouts)
+    decorations.current=[liveDecorations(ctx),calloutLayer(id=>callouts.current?.open(id)),markTool.current]
     const initial=ctx.current,{body:doc,items}=readCallouts(initial.text)
     const cursor=Math.min(doc.length,Math.max(0,recall(fileKey).cursor||0))
     let frame,alive=true
@@ -152,7 +167,7 @@ export default function LiveEditor(props){
       parent:mount.current,doc,selection:{anchor:cursor},
       extensions:[
         lock.of(readonly(initial.readOnly)),language,
-        EditorState.allowMultipleSelections.of(true),history({minDepth:150}),calloutHistory(items),EditorView.lineWrapping,drawSelection(),bracketMatching(),
+        EditorState.allowMultipleSelections.of(true),history({minDepth:150}),codeExitState,calloutHistory(items),EditorView.lineWrapping,drawSelection(),bracketMatching(),
         syntaxHighlighting(classHighlighter),
         search({top:true}),highlightSelectionMatches(),
         display.of(surface(initial.sourceMode,decorations.current)),
@@ -200,7 +215,13 @@ export default function LiveEditor(props){
           }
           const next=u.state.field(calloutItems)
           if((u.docChanged||u.startState.field(calloutItems)!==next)&&!u.transactions.some(t=>t.annotation(Transaction.remote))){
-            const raw=writeCallouts(u.state.doc.toString(),next,u.view.markdownRaw)
+            let items=next
+            const gap=pendingLine(u.state)
+            if(gap&&items.length){
+              const strip=u.state.changes({from:gap.from,to:gap.to})
+              items=mapCallouts(items,strip,strip.apply(u.state.doc),u.state.doc)
+            }
+            const raw=writeCallouts(noteBody(u.state),items,u.view.markdownRaw)
             u.view.markdownRaw=raw
             ctx.current.onChange(raw)
           }
@@ -221,7 +242,8 @@ export default function LiveEditor(props){
     editor.current=view
     const pane=view.dom.closest('.markdown-workspace')
     const stop=trackSurface(pane,fileKey,'continuous')
-    const unbind=bindRegion(view.contentDOM,()=>selectAll(view))
+    const removeBlockExit=bindBlockExit(view,pane,ctx)
+    const unbind=bindRegion(view.contentDOM,()=>selectLiveRegion(view,ctx.current.sourceMode))
     const native=e=>{
       if(document.activeElement!==view.contentDOM||view.composing||view.state.readOnly)return
       e.preventDefault()
@@ -234,9 +256,9 @@ export default function LiveEditor(props){
       alive=false
       cancelAnimationFrame(frame)
       window.removeEventListener('studio-history-key',native)
-      unbind();stop();view.destroy();editor.current=null
+      removeBlockExit();unbind();stop();view.destroy();editor.current=null
     }
-  },[fileKey,decorations])
+  },[fileKey,decorations,markTool])
   useLayoutEffect(()=>{
     const v=editor.current
     v.dispatch({effects:lock.reconfigure(readonly(readOnly))})
@@ -247,6 +269,7 @@ export default function LiveEditor(props){
   },[prefs])
   useLayoutEffect(()=>{
     const v=editor.current
+    if(sourceMode)clearEmptyLine(v)
     v.dispatch({effects:display.reconfigure(surface(sourceMode,decorations.current)),scrollIntoView:v.hasFocus})
     refreshSearch(v)
   },[sourceMode,decorations,locale])
@@ -258,6 +281,24 @@ export default function LiveEditor(props){
       v.dispatch({changes:{from:0,to:v.state.doc.length,insert:body},effects:replaceCallouts.of(items),annotations:[Transaction.remote.of(true),Transaction.addToHistory.of(false)]})
     }
   },[text])
+  useLayoutEffect(()=>{
+    if(sourceMode||!pendingMark?.current||pendingMark.current.fileKey!==fileKey)return
+    const frame=requestAnimationFrame(()=>{
+      const v=editor.current,request=pendingMark.current
+      if(!v||request?.fileKey!==fileKey)return
+      pendingMark.current=null
+      const {kind,pointer,selection}=request
+      let range
+      if(selection?.text){
+        const text=inputText(selection.text),body=v.state.doc.toString()
+        const from=Number.isInteger(selection.from)?inputText(ctx.current.text.slice(0,selection.from)).length:
+          body.indexOf(text)===body.lastIndexOf(text)?body.indexOf(text):-1
+        if(from>=0&&body.startsWith(text,from))range={from,to:from+text.length}
+      }
+      v.plugin(markTool.current)?.start(kind,pointer,range)
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[fileKey,sourceMode,markTool,pendingMark])
   const delayed=useDeferredValue(text)
   const entries=useMemo(()=>outline?blocks(inputText(delayed)).filter(b=>b.level).map((b,i)=>({
     key:'h'+i,position:b.start,label:b.title,level:b.level

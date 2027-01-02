@@ -121,6 +121,7 @@ export default function FolderWorkspace({
   const [webPicker, setWebPicker] = useState(null)
   const [docPicker, setDocPicker] = useState(false)
   const markdownEditor = useRef(null)
+  const pendingMark = useRef(null)
   const pane = useRef(null)
   const dirty = active?.kind === 'markdown' && Boolean(active.revision) && draft !== active.text
   const isCalendar = active?.kind === 'markdown' && active.name === weeklyCalendarName
@@ -338,7 +339,7 @@ export default function FolderWorkspace({
         if(marks.some(i=>i.orphan))setNotice(loc('部分批注未能定位。请在空白处点一下，再点「插入 → 批注连线 → 已有批注」重新定位。','Some callouts need new anchors. Click a blank space and open Insert → Callout → Callouts.'))
         setRich(false)
         setLiveFor(key)
-      }else if(entry.kind==='markdown' && recall(key).rich===undefined && /^```(?:doc|web|video|mermaid)\s*$/m.test(result.text))setRich(true)
+      }else if(entry.kind==='markdown' && recall(key).rich===undefined && /^```(?:doc|web|video)\s*$/m.test(result.text))setRich(true)
       setDraft(result.text ?? '')
     })
   }
@@ -587,6 +588,25 @@ export default function FolderWorkspace({
     if(zen&&pane.current&&!pane.current.contains(document.activeElement))pane.current.focus({preventScroll:true})
   },[zen])
   const mode=sourceMode?1:rich?2:0
+  // Keep the original point through the lazy switch to the editor that owns
+  // callout metadata. Only transfer an unambiguous rendered text selection.
+  useLayoutEffect(()=>{
+    if(!visible||!writing||busy||pendingImage||closePending||(continuous&&!sourceMode))return
+    function mark(e){
+      if(e.defaultPrevented||!['question','underline','textFrame'].includes(e.detail))return
+      const root=pane.current?.querySelector('.markdown-workspace')
+      const hit=e.pointer?document.elementFromPoint(e.pointer.clientX,e.pointer.clientY):document.activeElement
+      if(!root?.contains(hit)||hit.closest('.ic-board,.ic-window,.cm-panel,dialog,.inline-cell-input'))return
+      e.preventDefault()
+      const selection=e.detail!=='question'&&root.contains(document.activeElement)?assistantNote()?.selection:null
+      pendingMark.current={fileKey,kind:e.detail,pointer:e.pointer,selection}
+      setLiveFor(fileKey)
+      changeMode(0)
+    }
+    document.addEventListener('frock-quick-mark',mark)
+    return ()=>document.removeEventListener('frock-quick-mark',mark)
+  })
+  useLayoutEffect(()=>()=>{pendingMark.current=null},[fileKey,visible])
   function annotate(){
     if(busy||pendingImage||!writing)return
     if(continuous&&!sourceMode){
@@ -639,6 +659,11 @@ export default function FolderWorkspace({
       if(!split) onClose()
       requestAnimationFrame(()=>onOpenBeside(entry))
     } else onOpenBeside(entry)
+  }
+  function insertDiagram(){
+    const sample=loc('flowchart LR\n  A[开始] --> B[完成]','flowchart LR\n  A[Start] --> B[Finish]')
+    if(!markdownEditor.current?.insertBlock('mermaid',sample))
+      setNotice(loc('编辑器还未就绪，请稍后重试。','The editor is still loading. Try again shortly.'))
   }
   function insertCode(){
     if(!sourceMode||continuous){
@@ -744,17 +769,13 @@ export default function FolderWorkspace({
             historyPanel={()=>showVersions(true)} continuous={continuous} canvas={pickCanvas} logic={pickLogic} outline={!!outlineHost} toggleOutline={toggleOutline} focusMode={focusMode} toggleFocus={()=>setFocusMode(v=>!v)}
             typewriter={typewriter} toggleTypewriter={()=>setTypewriter(v=>!v)} zen={()=>setImmersive(true)}
             move={()=>beside(active)} right={split} blocked={treeBlocked||busy||siblingDirty}
-            insertCode={insertCode} insertTable={insertTable}
+            insertDiagram={insertDiagram} insertCode={insertCode} insertTable={insertTable}
             embeds={<div className="markdown-view-tools" role="group" aria-label={loc("Markdown 视图",'Markdown view')}>
               <button type="button" disabled={busy} title={loc("插入电路图",'Insert circuit')} onClick={pickLogic}>{loc('电路图','Circuit')}</button>
               <button type="button" disabled={busy} title={titleWithKey(loc('插入白板','Insert whiteboard'),'canvas')} onClick={pickCanvas}>{loc('白板','Whiteboard')}</button>
               <button type="button" disabled={busy} title={titleWithKey(loc('插入网页','Embed web page'),'web')} onClick={() => pickWeb('web')}>{loc('网页','Web page')}</button>
               <button type="button" disabled={busy} title={titleWithKey(loc('插入视频','Embed video'),'video')} onClick={() => pickWeb('video')}>{loc('视频','Video')}</button>
-              <button type="button" disabled={busy} onClick={() => {
-                if (!markdownEditor.current?.insertBlock('mermaid', loc('flowchart LR\n  A[开始] --> B[完成]','flowchart LR\n  A[Start] --> B[Finish]'))) {
-                  setNotice(loc('编辑器还未就绪，请稍后重试。','The editor is still loading. Try again shortly.'))
-                }
-              }}>{loc('流程图','Flowchart')}</button>
+              <button type="button" disabled={busy} onClick={insertDiagram}>{loc('流程图','Flowchart')}</button>
               <button type="button" disabled={busy} title={loc("插入文档（内联渲染另一个 Markdown 文件）",'Embed another Markdown document')} onClick={pickDoc}>{loc('文档','Document')}</button>
             </div>}>
             <TableExport selectedCell={selectedCell} key={active.path} desktop={desktop} active={active} disabled={treeBlocked || busy || siblingDirty} beside={onOpenBeside}/>
@@ -836,7 +857,7 @@ export default function FolderWorkspace({
           {sourceMode&&!continuous ? <textarea ref={sourceSurface} className="markdown-source" aria-label={loc("Markdown 源码",'Markdown source')} autoFocus spellCheck={false}
             value={draft} readOnly={busy} onChange={event => editMarkdown(event.target.value)} /> :
             <Suspense fallback={<p className="folder-status" role="status">{loc('正在打开 Markdown 编辑器…','Opening Markdown editor…')}</p>}>
-              {!rich?<NativeEditor sourceMode={sourceMode} prefs={prefs} showSource={()=>setSourceMode(true)} openCanvas={path=>navigate('onOpenCanvas',path)}
+              {!rich?<NativeEditor sourceMode={sourceMode} pendingMark={pendingMark} prefs={prefs} showSource={()=>setSourceMode(true)} openCanvas={path=>navigate('onOpenCanvas',path)}
                 images={pictures.images} owner={active.path} fileKey={fileKey} key={editorReset} ref={markdownEditor}
                 text={draft} onChange={editMarkdown} desktop={desktop} openLink={openLink} readOnly={busy}
                 outline={outlineHost} focusMode={focusMode} typewriter={typewriter}

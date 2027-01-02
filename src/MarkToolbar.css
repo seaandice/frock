@@ -1,0 +1,66 @@
+.mark-toolbar.controls {
+  --tool-tint:color-mix(in srgb,var(--ink) 6%,var(--surface));
+  display:grid;gap:10px;padding:9px 12px 12px;box-sizing:border-box;
+  position:absolute;z-index:24;visibility:hidden;isolation:isolate;
+  width:min(272px,calc(100% - 16px));max-height:calc(100% - 16px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:var(--surface);border:1px solid var(--border);border-radius:15px;
+  box-shadow:0 2px 6px #1621380d,0 10px 32px #16213821;
+  font:500 12px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color:var(--ink);letter-spacing:normal;cursor:default;user-select:none;-webkit-user-select:none;
+  pointer-events:auto;touch-action:auto;white-space:normal;text-align:left
+}
+.mark-toolbar.controls > div {display:flex;align-items:center;min-width:0}
+.mark-toolbar.controls[data-kind] button {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  width:26px;height:26px;min-width:0;min-height:0;margin:0;padding:0;
+  background:none;color:var(--muted);border:0;box-shadow:none;border-radius:7px;
+  font:inherit;cursor:pointer;transition:none
+}
+.mark-toolbar.controls button:hover {color:var(--ink);background:var(--tool-tint)}
+.mark-toolbar.controls button:focus-visible {outline:2px solid var(--accent-ink);outline-offset:2px}
+.mark-toolbar.controls button:disabled {opacity:.45;cursor:default}
+.mark-toolbar.controls button svg {flex-shrink:1;pointer-events:none}
+.mark-toolbar-title {gap:3px}
+.mark-toolbar-title strong {margin-right:auto;font-size:13px;font-weight:620}
+.mark-toolbar.controls .mark-remove:hover {color:var(--danger,#c93838);background:color-mix(in srgb,var(--danger,#c93838) 9%,transparent)}
+.mark-toolbar .mark-palette {justify-content:space-between;padding-inline:2px;gap:4px}
+.mark-toolbar.controls[data-kind] .mark-palette button {
+  flex:0 1 19px;min-width:0;height:auto;aspect-ratio:1;border-radius:50%;
+  background:var(--swatch);color:white;box-shadow:inset 0 0 0 .6px #00000012
+}
+.mark-toolbar .mark-palette button[aria-pressed=true] {
+  outline:2px solid var(--swatch);outline-offset:2px
+}
+.mark-toolbar .mark-palette button:hover {transform:scale(1.12)}
+.mark-toolbar.controls[data-kind] .mark-palette .mark-custom-toggle {
+  background:conic-gradient(#ef655b,#e9ac35,#3eae78,#35b7cf,#586eed,#ae67df,#ef655b);
+  padding:2px
+}
+.mark-toolbar .mark-custom-toggle :is(span,i) {
+  display:grid;place-items:center;width:100%;height:100%;line-height:1;font-size:14px;
+  border-radius:50%;background:var(--surface);color:var(--ink)
+}
+.mark-toolbar .mark-custom {gap:7px}
+.mark-custom i {border:1px solid var(--border);width:19px;height:19px;border-radius:5px;flex-shrink:0}
+.mark-toolbar .mark-custom input {
+  width:0;flex:1;min-width:0;background:var(--tool-tint);color:var(--ink);padding:5px 7px;
+  font:12px/1.4 ui-monospace,monospace;letter-spacing:.04em;border-radius:6px;
+  border:1px solid var(--border);user-select:text;-webkit-user-select:text;cursor:text
+}
+.mark-custom input[aria-invalid=true] {outline-color:var(--danger,#c93838)}
+.mark-toolbar.controls .mark-custom button {width:auto;padding:0 8px;color:var(--accent-ink);background:var(--accent-soft)}
+.mark-toolbar .mark-options {gap:8px;margin-top:3px}
+.mark-toolbar .mark-segment {
+  display:flex;flex:1;align-items:center;gap:1px;padding:3px;
+  border-radius:9px;background:var(--tool-tint);min-width:0
+}
+.mark-toolbar .mark-directions {flex:2}
+.mark-toolbar.controls[data-kind] .mark-segment button {
+  flex:1;min-width:0;padding:0 4px;color:var(--muted);border-radius:6px;white-space:nowrap
+}
+.mark-toolbar.controls[data-kind] .mark-segment button[aria-pressed=true] {
+  color:var(--accent-ink);background:var(--surface);
+  box-shadow:0 1px 3px #181e2d1c,0 0 0 .5px #181e2d0a
+}
+.mark-toolbar.controls .mark-segment button:hover {color:var(--accent-ink)}

@@ -3,24 +3,32 @@ import {createPortal} from 'react-dom'
 import {EditorView} from '@codemirror/view'
 import {ensureSyntaxTree,syntaxTree} from '@codemirror/language'
 import {t,useLanguage} from './i18n.js'
-import {overlapsCallout} from './calloutData.js'
+import {isPointMark,overlapsCallout} from './calloutData.js'
 import {calloutItems,updateCallouts} from './calloutState.js'
 import {showPending} from './calloutMarks.js'
 import Icon from './Icons'
 import CalloutDialog from './CalloutDialog'
+import MarkToolbar from './MarkToolbar'
 import './Callouts.css'
 
-function selection(state){
-  if(state.selection.ranges.length!==1)return null
-  const {from,to}=state.selection.main
+const textItems=state=>state.field(calloutItems).filter(item=>!isPointMark(item))
+
+function trimmedRange(state,range){
+  if(!Number.isSafeInteger(range?.from)||!Number.isSafeInteger(range?.to))return null
+  const from=Math.min(range.from,range.to),to=Math.max(range.from,range.to)
+  if(from<0||to>state.doc.length)return null
   const text=state.sliceDoc(from,to)
   if(!text.trim())return null
   return {from:from+text.length-text.trimStart().length,to:from+text.trimEnd().length}
 }
 
+function selection(state){
+  return state.selection.ranges.length===1?trimmedRange(state,state.selection.main):null
+}
+
 function selectionError(state,range,ignoreId){
   if(!range)return t('请先选中一段文字。','Select a passage first.')
-  if(overlapsCallout(state.field(calloutItems),range,ignoreId))
+  if(overlapsCallout(textItems(state),range,ignoreId))
     return t('选区和已有批注重叠，请换一段文字。','This overlaps a callout. Choose another passage.')
   let block=false
   const tree=ensureSyntaxTree(state,range.to,25)||syntaxTree(state)
@@ -46,6 +54,7 @@ const phrase=(doc,item)=>item.orphan?item.quote:doc.sliceString(item.from,item.t
 export default function CalloutControls({ref,editor}){
   useLanguage()
   const [session,setSession]=useState(null)
+  const [tools,setTools]=useState(null)
   const [error,setError]=useState('')
   const picking=session&&session.step!=='edit'
   const view=editor.current
@@ -63,7 +72,7 @@ export default function CalloutControls({ref,editor}){
     const v=editor.current
     if(!v?.dom.isConnected||v.state.readOnly||v.composing)return
     if(session?.step==='target'||session?.step==='detached'){selected();return}
-    const {state}=v,items=state.field(calloutItems),range=selection(state)
+    const {state}=v,items=textItems(state),range=selection(state)
     const {head,empty}=state.selection.main
     const existing=items.find(i=>id?i.id===id:!i.orphan&&(
       empty?(covers(i,head)||covers(i.target,head)):
@@ -81,9 +90,24 @@ export default function CalloutControls({ref,editor}){
     }else setSession({step:'edit',doc:state.doc,item:makeItem(range),editing:false})
   }
 
+  function underline(input){
+    const v=editor.current
+    if(!v?.dom.isConnected||v.state.readOnly)return t('文档不可编辑。','This document is read-only.')
+    if(session||v.composing)return t('请先完成当前编辑。','Finish the current edit first.')
+    const range=trimmedRange(v.state,input)
+    const all=v.state.field(calloutItems)
+    const existing=range&&all.find(i=>i.kind==='underline'&&!i.orphan&&i.from===range.from&&i.to===range.to)
+    if(!existing){
+      const error=selectionError(v.state,range)
+      if(error)return error
+    }
+    const next=existing?all.filter(i=>i!==existing):[...all,{...makeItem(range),kind:'underline'}]
+    return updateCallouts(v,next)?'':t('请结束输入后重试。','Finish typing and try again.')
+  }
+
   useImperativeHandle(ref,()=>({
-    open,
-    invalidate(){setSession(null);setError('')}
+    open,underline,setTools,busy:()=>!!session,
+    invalidate(){setSession(null);setTools(null);setError('')}
   }))
 
   useLayoutEffect(()=>{
@@ -102,9 +126,13 @@ export default function CalloutControls({ref,editor}){
     return ()=>window.removeEventListener('keydown',escape,true)
   },[picking,view])
 
+  if(!session&&tools){
+    const host=view?.dom.closest('.folder-document')
+    return host?createPortal(<MarkToolbar key={tools.item.id} {...tools}/>,host):null
+  }
   if(!session||!view||session.doc!==view.state.doc)return null
   const {item,step,editing,doc}=session
-  const items=view.state.field(calloutItems)
+  const items=textItems(view.state)
   const current=()=>view.dom.isConnected&&!view.state.readOnly&&session.doc===view.state.doc&&
     (!editing||view.state.field(calloutItems).includes(item))
   function commit(next){
@@ -165,7 +193,7 @@ export default function CalloutControls({ref,editor}){
       <option value="" disabled>{t('已有批注','Callouts')} · {items.length}</option>
       {items.map(i=><option key={i.id} value={i.id}>{i.orphan?'⚠ ':''}{phrase(doc,i).slice(0,48)}</option>)}
     </select>}
-    {detached?<><span className="callout-lost" title={item.text}>{item.quote} → {item.text||item.target?.quote}</span>
+    {detached?<><span className="callout-lost" title={item.text}>{item.quote}{item.kind!=='underline'&&' → '+(item.text||item.target?.quote)}</span>
       <button type="button" className="callout-confirm" onClick={selected}>{t('重新定位','Reattach')}</button>
       <button type="button" onClick={remove}>{t('删除批注','Remove')}</button></>:
       <button type="button" className="callout-confirm" onClick={selected}>{step==='source'?t('下一步','Next'):t('确认连线','Connect')}</button>}

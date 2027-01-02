@@ -1,7 +1,10 @@
 import {t as loc,useLanguage} from './i18n.js'
 import {selectRegion} from './regionSelect'
 import NoteImage from './NoteImage'
-import {memo} from 'react'
+import CodeFoldButton from './CodeFoldButton'
+import MermaidDiagram from './MermaidDiagram'
+import {isMermaid} from './mermaidSource'
+import {memo,useState} from 'react'
 import ReactMarkdown from 'react-markdown'
 import gfm from 'remark-gfm'
 import {remarkFormulas} from './remarkFormulas'
@@ -16,6 +19,7 @@ export function SourceButton({onClick}){
 
 function CodeBlock({node,children}){
   useLanguage()
+  const [folded,fold]=useState(false)
   const code=node.children[0]
   const tags=code?.properties?.className||[]
   const raw=code?.children?.[0]?.value??(code?.tagName==='code'?'':null)
@@ -24,11 +28,17 @@ function CodeBlock({node,children}){
   const language=hljs.getLanguage(hint)?hint:languageOf('snippet.'+hint)
   const syntax=language&&hljs.getLanguage(language)
   const text=raw.replace(/\n$/,'')
-  const highlighted=syntax&&text.length<=100000?hljs.highlight(text,{language,ignoreIllegals:true}).value:null
-  return <div className="note-code" data-label={syntax?.name||hint||loc('纯文本','Plain text')}>
-    <button className="select-code" onMouseDown={e=>e.preventDefault()} onClick={e=>{e.stopPropagation();selectRegion(e.currentTarget.nextElementSibling)}}>{loc('全选代码','Select all code')}</button>
-    <pre tabIndex={0}>{highlighted?<code className="hljs" dangerouslySetInnerHTML={{__html:highlighted}}/>:<code>{text}</code>}</pre>
-  </div>
+  const highlighted=!folded&&syntax&&text.length<=100000?hljs.highlight(text,{language,ignoreIllegals:true}).value:null
+  const label=syntax?.name||hint||loc('纯文本','Plain text')
+  return <><div className="note-code" data-label={label}>
+    <div className="note-code-tools" data-folded={folded}>
+      {!folded&&<span>{label}</span>}
+      {!folded&&<button type="button" className="select-code" onMouseDown={e=>e.preventDefault()}
+        onClick={e=>{e.stopPropagation();selectRegion(e.currentTarget.closest('.note-code').querySelector('pre'))}}>{loc('全选代码','Select all code')}</button>}
+      <CodeFoldButton folded={folded} language={label} lines={text?text.split('\n').length:0} onToggle={()=>fold(!folded)}/>
+    </div>
+    {!folded&&<pre tabIndex={0}>{highlighted?<code className="hljs" dangerouslySetInnerHTML={{__html:highlighted}}/>:<code>{text}</code>}</pre>}
+  </div>{isMermaid(hint)&&<MermaidDiagram source={text}/>}</>
 }
 
 function NoteTable({children}){

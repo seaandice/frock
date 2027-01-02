@@ -5,6 +5,9 @@ import ProseInput from './ProseInput'
 import {EditorView} from '@codemirror/view'
 import {formatRange,lineBreak,inputText,sourceOffset} from './writing'
 import FencedEditor from './FencedEditor'
+import {codeFoldKey} from './codeFolds'
+import MermaidDiagram from './MermaidDiagram'
+import {isMermaid} from './mermaidSource'
 import {useState,useRef,useImperativeHandle,useLayoutEffect,useMemo} from 'react'
 import Render from './NoteContents'
 import {blocks,serialize,fencedCode,fenceSuffix,codeInsertion,proseSpans,classicMathBreak} from './mogeText'
@@ -138,6 +141,37 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
     caret.current=[0,0]
     edit({key:idx<0?'end':'g'+idx,original,start:pos+prefix.length,end:pos+prefix.length,
       insertAt:pos,initial:documentText,blank:true})
+  }
+  // Use the same provisional field as clicking a paragraph gap. Until the
+  // reader actually types, its Markdown separators exist only in the editor.
+  function exitBlock(block,direction){
+    if(readOnly||input.current?.composing)return false
+    // Reparse the latest text in continueBelow, which also places an upper
+    // gap before any hidden table ID, never between that ID and its table.
+    continueBelow(offset(direction<0?block.start:block.end))
+    return true
+  }
+  // The page padding and side gutters extend beyond the regular writing
+  // spaces. Only handle bare page surfaces, never a preview or a control.
+  function pressBlank(e){
+    if(readOnly||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
+      !list.length||input.current?.composing)return
+    const article=e.currentTarget.firstElementChild
+    const section=e.target.parentElement===article&&e.target.matches('.moge-section')?e.target:null
+    if(!section&&e.target!==e.currentTarget&&e.target!==article)return
+    const index=section?Number(section.dataset.index):list.length-1
+    const block=article.children[index]
+    if(e.clientY<article.firstElementChild.getBoundingClientRect().top){
+      e.preventDefault()
+      if(editing?.key==='g0'&&input.current)input.current.focus()
+      else exitBlock(list[0],-1)
+      return
+    }
+    if(e.clientY<block.lastElementChild.getBoundingClientRect().bottom)return
+    e.preventDefault()
+    if(index<list.length-1)exitBlock(list[index],1)
+    else if(editing?.key==='end'&&input.current)input.current.focus()
+    else begin('end',source.length,source.length,'',0)
   }
   function openCode(left,raw,right){
     const next=codeInsertion(left,raw,right)
@@ -379,7 +413,18 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
     const prev=direction<0
     const idx=prev?parsed.findLastIndex(b=>b.end<=start):parsed.findIndex(b=>b.start>=end)
     const block=parsed[idx]
-    if(!block)return false
+    if(!block){
+      // An isolated image, formula or divider can occupy the entire first
+      // or last line. Keep ordinary paragraph navigation unchanged.
+      if(pristine||!['ArrowUp','ArrowDown'].includes(key))return false
+      const own=parsed[prev?0:parsed.length-1]
+      if(!own||own.start!==start||own.end!==end)return false
+      const image=own.type==='paragraph'&&proseSpans(own.raw).some(s=>
+        s.kind==='image'&&!own.raw.slice(0,s.from).trim()&&!own.raw.slice(s.to).trim())
+      if(!image&&!['math','thematicBreak','html','code'].includes(own.type))return false
+      continueBelow(prev?start:end)
+      return true
+    }
     const deleting=key==='Backspace'||key==='Delete'
     if(deleting&&current){
       const gap=prev?text.slice(block.end,start):text.slice(end,block.start)
@@ -401,6 +446,8 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
       requestAnimationFrame(()=>{
         const el=root.current?.querySelector('[data-index="'+idx+'"]')
         if(block.fence){
+          const folded=el?.querySelector('.fenced-editor[data-folded=true] .code-disclosure')
+          if(folded){folded.focus();return}
           const host=el?.querySelector('.cm-content')
           const view=host&&EditorView.findFromDOM(host)
           if(view){
@@ -558,7 +605,18 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
       atPoint(e.currentTarget,{x:e.clientX,y:e.clientY},b.raw)
     begin('b'+i,b.start,b.end,b.raw,pos,b.level)
   }
-  return <div ref={root} tabIndex={-1} data-child={owner.includes('.cells/table-')} className="markdown-editor-layout moge-layout">
+  let diagramIndex=0
+  const seen=new Map()
+  const codeBlocks=list.map((block,i)=>{
+    const fence=editing?.key==='code'+i?activeFence:block.fence
+    if(!fence)return null
+    const foldKey=fence.closed?codeFoldKey(fence.info,fence.body,seen):null
+    const index=fence.closed&&isMermaid(fence.info)?diagramIndex++:null
+    return {fence,foldKey,diagram:index==null?null:
+      <MermaidDiagram key={index} fileKey={fileKey} index={index} source={fence.body}/>}
+  })
+  return <div ref={root} tabIndex={-1} data-child={owner.includes('.cells/table-')} className="markdown-editor-layout moge-layout"
+    onMouseDown={pressBlank}>
     <article className={'moge markdown'+(focusMode?' focused':'')+(typewriter?' typewriter':'')}
       onKeyDown={e=>{
         if(!e.nativeEvent.isComposing&&(e.metaKey||e.ctrlKey)&&e.altKey&&e.code==='KeyC'&&!e.target.closest('table,dialog')){
@@ -574,13 +632,13 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
     }}>
       {list.map((b,i)=><div className="moge-section" key={i} data-index={i}>
         {editing?.key==='g'+i?field:<div className="writing-space" onClick={()=>begin('g'+i,b.markerStart??b.start,b.markerStart??b.start,'',0)}/>}
-        {b.fence?<FencedEditor key={'code-'+i} readOnly={readOnly} info={editing?.key==='code'+i?activeFence.info:b.fence.info}
+        {b.fence?<FencedEditor key={'code-'+i} readOnly={readOnly} fileKey={fileKey} foldKey={codeBlocks[i].foldKey}
+          editing={editing?.key==='code'+i} info={codeBlocks[i].fence.info} body={codeBlocks[i].fence.body}
           autoFocus={editing?.key==='code'+i&&editing.autoFocus}
-          body={editing?.key==='code'+i?activeFence.body:b.fence.body}
-          onExit={()=>continueBelow(offset(b.end))}
+          onExit={direction=>exitBlock(b,direction)}
           onChange={(value,info)=>{
             const a=offset(b.start),z=offset(b.end)
-            const fence=editing?.key==='code'+i?activeFence:b.fence
+            const {fence}=codeBlocks[i]
             const next=text.slice(0,a)+fence.encode(value,info)+text.slice(z)
             if(editing?.key!=='code'+i){
               const index=editing&&!editing.code?blocks(text).findIndex(item=>item.start===a):i
@@ -589,8 +647,10 @@ export default function MogeEditor({ref,text,onChange,owner,fileKey,desktop,imag
             onChange(next)
           }}/>:(editing?.key==='b'+i?field:b.type==='table'?
           <MogeTable remove={()=>removeTable(b)} images={images} block={b} owner={owner} desktop={desktop} readOnly={readOnly} openChild={openChild} render={render}
+            onExit={direction=>exitBlock(b,direction)}
             replace={(value,path)=>{onChange(text.slice(0,offset(b.start))+value+text.slice(offset(b.end)));edit(null);if(path)openChild(path,true)}}/>:
           <div className="edit-block" onClick={e=>activate(e,b,i)}>{b.type==='html'?<pre>{b.raw}</pre>:render(b.raw,!!b.tasks?.length&&!readOnly)}</div>)}
+        {codeBlocks[i]?.diagram}
       </div>)}
       {editing?.key==='end'?field:<div className="writing-space writing-end" onClick={()=>begin('end',source.length,source.length,'',0)}>{!text&&loc('点击此处开始写作…','Click to start writing…')}</div>}
     </article>

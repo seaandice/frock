@@ -1,6 +1,6 @@
 import {EditorState,StateEffect,StateField,Transaction} from '@codemirror/state'
 import {syntaxTree,ensureSyntaxTree} from '@codemirror/language'
-import {isolateHistory,insertNewlineAndIndent,indentMore,indentLess} from '@codemirror/commands'
+import {isolateHistory,insertNewlineAndIndent,indentMore,indentLess,selectAll} from '@codemirror/commands'
 import {deleteMarkupBackward,insertNewlineContinueMarkup} from '@codemirror/lang-markdown'
 import {tableMarkerId,tableRemovalRange} from './tableRemoval.js'
 import {formatRange} from './writing.js'
@@ -74,6 +74,17 @@ export function insertBlock(view,body,at=body.length){
   const {from,to}=view.state.selection.main
   const change=boundary(view.state.doc,from,to,body,at)
   return replace(view,from,to,change.insert,change.at+(at===body.length?2:0))
+}
+// Insert a diagram beside the current code panel, never as a nested fence
+// that could end the original block and turn later prose into code.
+export function insertDiagram(view,body){
+  const {state}=view
+  const {to}=state.selection.main
+  const block=fenceAt(state,to)
+  const unclosed=block?.name==='FencedCode'&&block.getChildren('CodeMark').length<2
+  const pos=unclosed?state.doc.lineAt(block.from).from:block?.to??to
+  const change=boundary(state.doc,pos,pos,body,body.indexOf('\n')+1)
+  return replace(view,pos,pos,change.insert,change.at)
 }
 export function codeBlock(view){
   const {from,to}=view.state.selection.main
@@ -280,15 +291,33 @@ export function enter(view,prefs,soft=false){
   return insertNewlineContinueMarkup(view)||insertNewlineAndIndent(view)
 }
 
-export function codeRange(state,pos){
-  const block=fenceAt(state,pos)
+function codeBody(state,block){
   if(!block)return null
   const [opening,closing]=block.getChildren('CodeMark')
   if(!opening)return {from:block.from,to:block.to}
   const first=state.doc.lineAt(opening.from)
-  const from=Math.min(block.to,first.to+1)
+  let from=Math.min(block.to,first.to+1)
   const to=closing?Math.max(from,state.doc.lineAt(closing.from).from-1):block.to
+  // Preserve a quote or list's first continuation prefix on replacement.
+  if(block.parent?.name!=='Document'){
+    const pad=openingLine(first.text)?.pad
+    if(pad&&from+pad.length<=to&&state.sliceDoc(from,from+pad.length)===pad)from+=pad.length
+  }
   return {from,to}
+}
+export function codeRange(state,pos){
+  return codeBody(state,fenceAt(state,pos))
+}
+
+// Live editing shares one CodeMirror document. A code panel is a selection
+// boundary only when the current selection is entirely within that panel.
+export function selectLiveRegion(view,sourceMode){
+  const {state}=view
+  const block=!sourceMode&&fenceAt(state,state.selection.main.head)
+  if(!block||state.selection.ranges.some(r=>r.from<block.from||r.to>block.to))return selectAll(view)
+  const {from,to}=codeBody(state,block)
+  view.dispatch({selection:{anchor:from,head:to},userEvent:'select'})
+  return true
 }
 // Existing incomplete Markdown is never changed merely by opening it.
 // Repair only the still-unclosed fence attached to this particular button.
@@ -304,19 +333,24 @@ export function closeOpenFence(view,from,at,leave=false){
   const close=gap+'\n'+opener.pad+opener.marker
   return leave?replace(view,at,at,close+'\n'):replace(view,at,at,close,at+gap.length)
 }
-export function afterFence(view){
+export function afterFence(view,at=view.state.selection.main.head){
   const {state}=view
-  const fence=fenceAt(state,state.selection.main.head)
+  if(state.readOnly||view.composing)return false
+  const fence=fenceAt(state,at)
   if(!fence)return false
   const end=fence.to
-  const tail=state.sliceDoc(end,end+2)
   const [first,last]=fence.getChildren('CodeMark')
   if(first&&!last)return closeOpenFence(view,fence.from,state.doc.lineAt(state.selection.main.head).to,true)
-  if(tail==='\n\n'){
-    view.dispatch({selection:{anchor:end+2},scrollIntoView:true})
+  // Reuse an existing blank row, never the start of the next paragraph.
+  const row=state.doc.lineAt(end)
+  if(row.number<state.doc.lines&&!state.doc.line(row.number+1).length){
+    const second=row.number+2
+    const anchor=second<=state.doc.lines&&!state.doc.line(second).length?end+2:end+1
+    view.dispatch({selection:{anchor},scrollIntoView:true})
+    view.focus()
     return true
   }
-  return replace(view,end,end,'\n\n')
+  return replace(view,end,end,row.number<state.doc.lines?'\n':'\n\n')
 }
 export function backspace(view){
   const {state}=view

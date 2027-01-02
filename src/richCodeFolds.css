@@ -1,0 +1,11 @@
+.document-markdown .milkdown .milkdown-code-block.rich-code-folded {display:none!important}
+.document-markdown .rich-code-tools {
+  display:flex;justify-content:flex-end;align-items:center;min-width:0;
+  margin:4px 0;line-height:normal;user-select:none;-webkit-user-select:none
+}
+/* Give the disclosure its own space above Milkdown's language and copy controls. */
+.document-markdown .rich-code-tools:has(.code-disclosure[aria-expanded=true]) {
+  padding:4px 10px 0;margin-bottom:-4px;background:var(--crepe-color-surface);
+  border-radius:9px 9px 0 0
+}
+.document-markdown.markdown-focus .ProseMirror[data-md-editor] > .rich-code-tools:is(:hover,:focus-within,:has(+ .markdown-focused-block)) {opacity:1}

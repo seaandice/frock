@@ -25,7 +25,8 @@ cat > "$c/Info.plist" <<'EOF'
 <key>CFBundleName</key><string>frock</string>
 <key>CFBundleIdentifier</key><string>io.moyu.frock.mac</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>34</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>47</string>
 <key>NSMicrophoneUsageDescription</key><string>点击语音输入时使用麦克风采集提问，结束后按所选方式转为文字。</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>在你使用语音输入时将语音转成文字，供你编辑并发送。</string>
 <key>NSLocalNetworkUsageDescription</key><string>开启手机收件时，在同一局域网接收手机照片。选择项目共享后还可新建笔记或浏览当前项目的 Markdown 与白板。</string>
@@ -46,7 +47,7 @@ for n,standard,retina in [(16,'icp4','ic11'),(32,'icp5','ic12'),(128,'ic07','ic1
     data+=chunk(retina,pathlib.Path(f"{base}@2x.png").read_bytes())
 pathlib.Path(sys.argv[2]).write_bytes(chunk('icns',data))
 PYTHON
-swiftc -module-cache-path /tmp/frock-swift-cache mac/main.swift mac/PasteImages.swift mac/NotePaste.swift mac/AndroidLink.swift mac/ModelHub.swift -o "$c/MacOS/frock"
+swiftc -module-cache-path /tmp/frock-swift-cache mac/main.swift mac/SettingsChord.swift mac/PasteImages.swift mac/NotePaste.swift mac/AndroidLink.swift mac/ModelHub.swift -o "$c/MacOS/frock"
 swiftc -module-cache-path /tmp/frock-swift-cache mac/pdf.swift -o "$c/MacOS/PDFRender"
 codesign --force --sign - "$c/MacOS/PDFRender"
 swiftc -module-cache-path /tmp/frock-swift-cache mac/PhotoTool.swift -o "$c/MacOS/PhotoTool"

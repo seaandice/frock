@@ -125,6 +125,10 @@ private enum ShortcutKeys {
         return map
     }()
     private static var configured=[UInt:[String:String]]()
+    private(set) static var settingsChordEnabled = true
+    static func refreshSettingsTitle() {
+        shortcutItems["settings"]?.title = localizedTitle("设置…") + (settingsChordEnabled ? "    ⌘⇧" : "")
+    }
     static func matchedCommand(_ event:NSEvent) -> String? {
         let flags=event.modifierFlags.intersection([.command,.shift,.option,.control])
         guard let bucket=configured[flags.rawValue], let (name,_) = physical[Int(event.keyCode)] else {return nil}
@@ -134,6 +138,12 @@ private enum ShortcutKeys {
         configured.removeAll()
         for (id,item) in shortcutItems {
             guard let value=bindings[id] else {continue}
+            if id=="settings" {
+                let spec=value as? [String:Any]
+                settingsChordEnabled = spec?["key"] as? String == "" &&
+                    spec?["meta"] as? Bool == true && spec?["shift"] as? Bool == true
+                refreshSettingsTitle()
+            }
             guard let spec=value as? [String:Any], let key=spec["key"] as? String else {
                 item.keyEquivalent=""
                 item.keyEquivalentModifierMask=[]
@@ -188,6 +198,7 @@ class Host: NSObject, WKScriptMessageHandler, WKURLSchemeHandler, NSWindowDelega
     var ready = false
     private var menuLoaded = false
     private var recording = false
+    private var settingsChord = SettingsChord()
     private var capturedKey:UInt16?
     private var pendingCommand:(id:String, time:TimeInterval)?
     private func syncShortcuts(_ data:[String:Any]) {
@@ -209,6 +220,22 @@ class Host: NSObject, WKScriptMessageHandler, WKURLSchemeHandler, NSWindowDelega
     private func receiveShortcuts() {
         guard let value=latestShortcutOverrides else {return}
         web?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('frock-shortcuts-changed',{detail:"+value+"}))")
+    }
+    func windowDidResignKey(_ notification:Notification) {
+        settingsChord.cancel()
+    }
+    func trackSettingsChord(_ event:NSEvent) {
+        guard event.type == .flagsChanged, !closing, app.isActive, win === app.keyWindow,
+              event.window == nil || event.window === win, win.attachedSheet == nil,
+              NSEvent.pressedMouseButtons == 0, recording || ShortcutKeys.settingsChordEnabled,
+              let web=web else {
+            settingsChord.cancel()
+            return
+        }
+        let count=CGEventSource.counterForEventType(.combinedSessionState, eventType:.keyDown)
+        if settingsChord.flagsChanged(event.keyCode, flags:event.modifierFlags, keyDownCount:count) {
+            web.evaluateJavaScript("window.dispatchEvent(new Event('frock-settings-chord'))")
+        }
     }
     func captureKey(_ event:NSEvent) -> Bool {
         guard !closing, let web=web, win===app.keyWindow, win.attachedSheet==nil else {return false}
@@ -399,6 +426,18 @@ class Host: NSObject, WKScriptMessageHandler, WKURLSchemeHandler, NSWindowDelega
         if line.utf8.prefix(limit+1).count > limit {send(line,validate:true);return}
         guard let data = try? JSONSerialization.jsonObject(with:Data(line.utf8)) as? [String:Any] else{return}
         switch data["action"] as? String {
+        case "noteFonts":
+            guard let web=web, m.webView === web, m.frameInfo.request.url?.absoluteString == "frock://local/index.html" else {return}
+            // Query only when the picker opens. Return names and glyph coverage,
+            // never font files or paths. Installed families may change at runtime.
+            let manager=NSFontManager.shared
+            let families:[[String:Any]]=manager.availableFontFamilies.compactMap { family in
+                guard !family.hasPrefix("."), !family.isEmpty else {return nil}
+                let chars=manager.font(withFamily:family,traits:[],weight:5,size:16)?.coveredCharacterSet
+                return ["family":family, "name":manager.localizedName(forFamily:family,face:nil),
+                        "chinese":chars?.contains("笔")==true && chars?.contains("记")==true]
+            }
+            web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('frock-note-fonts',{detail:"+json(families)+"}))")
         case "interfaceLanguage":
             guard m.webView === web, m.frameInfo.request.url?.absoluteString == "frock://local/index.html",
                   let code = data["code"] as? String, code == "en" || code == "zh-CN",
@@ -670,6 +709,9 @@ for (title,items) in [("frock",[("退出 frock","terminate:","q")]),("编辑",[(
     bar.addItem(withTitle:title,action:nil,keyEquivalent:"").submenu = menu
     for (label,action,key) in items {
         let entry=menu.addItem(withTitle:label,action:Selector(action),keyEquivalent:key)
+        // Keep ⌘Q free for the pointer tool even before the first web view
+        // has synchronized the user's shortcut settings.
+        if action=="terminate:" {entry.keyEquivalentModifierMask=[.command,.option]}
         let id = ["terminate:":"quit","performMiniaturize:":"minimize","performClose:":"closeWindow"][action] ?? String(action.dropLast())
         registerShortcut(id,entry)
         if action=="undo:" || action=="redo:" {
@@ -680,7 +722,7 @@ for (title,items) in [("frock",[("退出 frock","terminate:","q")]),("编辑",[(
     }
 }
 if let menu = bar.items.first?.submenu {
-    let entry = menu.insertItem(withTitle:"设置…",action:#selector(Delegate.command(_:)),keyEquivalent:",",at:0)
+    let entry = menu.insertItem(withTitle:"设置…",action:#selector(Delegate.command(_:)),keyEquivalent:"",at:0)
     registerShortcut("settings",entry)
     entry.tag=7
     entry.target=delegate
@@ -723,13 +765,18 @@ private func refreshMenuLanguage() {
         item.title = localizedTitle(original)
         item.submenu?.title = item.title
     }
+    ShortcutKeys.refreshSettingsTitle()
 }
 refreshMenuLanguage()
 // A local monitor runs before menu equivalents, so even ⌘Q can be recorded
 // without triggering it. Native panels and other applications keep normal input.
-let keyMonitor = NSEvent.addLocalMonitorForEvents(matching:.keyDown) {event in
-    guard let host=hosts.first(where:{$0.win===app.keyWindow}),
-          event.window==nil || event.window===host.win else {return event}
+let keyMonitor = NSEvent.addLocalMonitorForEvents(matching:[
+    .keyDown,.keyUp,.flagsChanged,.leftMouseDown,.rightMouseDown,.otherMouseDown,
+    .leftMouseDragged,.rightMouseDragged,.otherMouseDragged,.scrollWheel,.magnify,.rotate,.swipe
+]) {event in
+    guard let host=hosts.first(where:{$0.win===app.keyWindow}) else {return event}
+    host.trackSettingsChord(event)
+    guard event.type == .keyDown, event.window==nil || event.window===host.win else {return event}
     return host.captureKey(event) ? nil : event
 }
 Host().start()

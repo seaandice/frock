@@ -30,7 +30,7 @@ function scope(el){
   if(el.closest('dialog,.modal-cover,.context-menu,.tree-popup,.action-menu,.project-bar,.project-history'))return 'field'
   if(el.closest('.ai-float'))return el.matches('.ai-composer textarea')?'chat':'field'
   if(el.closest('.tree-row'))return 'tree'
-  if(el.closest('.card-text-editor'))return 'card'
+  if(el.closest('.card-text-editor,.card-text-fallback'))return 'card'
   if(el.closest('.frame-input'))return 'inlineText'
   if(el.closest('.inline-cell-input'))return 'table'
   if(el.closest('.cm-search'))return 'search'
@@ -58,6 +58,18 @@ const boardExtras=['flow','grid','marquee','frame']
 function sendTo(el,name,id){
   el?.dispatchEvent(new CustomEvent(name,{detail:id}))
 }
+// The pointer may already be stationary when a file opens or changes editor.
+// Capture its viewport position once, independent of keyboard focus.
+let pointer=null
+function trackPointer({clientX,clientY,buttons}){pointer={clientX,clientY,buttons}}
+for(const type of ['pointerdown','pointermove','pointerup','mouseover','mousemove','mouseup']){
+  window.addEventListener(type,trackPointer,true)
+}
+function requestMark(kind){
+  const event=new CustomEvent('frock-quick-mark',{detail:kind,cancelable:true})
+  event.pointer=pointer
+  return !document.dispatchEvent(event)
+}
 function route(e){
   if(document.querySelector('dialog.photo-inbox[open]'))return
   if(e.frockCommand||isRecording()||e.defaultPrevented||e.isComposing||e.keyCode===229)return
@@ -69,6 +81,25 @@ function route(e){
   const current=bindings()
   const applicable=cmd=>cmd.contexts.includes('*')||cmd.contexts.includes(context)
   const command=commands.find(cmd=>current[cmd.id]===combo&&applicable(cmd))
+  // Pointer tools can start over a note or canvas before it receives focus.
+  // Let the pane under the mouse accept the command and keep unrelated
+  // bindings (including a user-customized Quit shortcut) in their own scope.
+  const mark=current.question===combo?'question':current.underline===combo?'underline':current.textFrame===combo?'textFrame':null
+  if(mark&&(!command||command.id===mark)){
+    // Expanded inline canvases live in a dialog. Only their cards, group
+    // text, and the canvas surface are drawing areas; keep forms usable.
+    const blocked=el.closest('input,select,dialog:not(.ic-window),.modal-cover,.context-menu,.action-menu,.tree-popup,.cm-search,.ai-float')||
+      (el.matches('textarea')&&!el.matches('.markdown-source,.ic-card textarea,.frame-input,.card-text-fallback'))||
+      document.querySelector('dialog[open]:not(.ic-window),.modal-cover')
+    if(mark==='textFrame'){
+      const target=pointer?document.elementFromPoint(pointer.clientX,pointer.clientY):el
+      if(!(target?.closest('.markdown-workspace')||el.closest('.markdown-workspace'))||
+        target?.closest('input,select,textarea:not(.markdown-source),dialog,.cm-panel,.ic-board,.board-surface,.inline-cell-input'))return
+    }
+    const accepted=!blocked&&!e.repeat&&!pointer?.buttons&&requestMark(mark)
+    if(accepted||combo==='Mod-q'||(!blocked&&e.repeat))stop(e)
+    return
+  }
   if(!command){
     // Unassigned defaults must not reach legacy keymaps (notably delete-line
     // on ⇧⌘K). Keep normal character input and OS text navigation available.
@@ -89,6 +120,11 @@ function route(e){
   if(command.native&&host&&e.isTrusted){
     stop(e)
     if(!e.repeat)host.postMessage(JSON.stringify({action:'shortcutInvoke',id}))
+    return
+  }
+  if(id==='settings'){
+    stop(e)
+    if(!e.repeat)window.dispatchEvent(new Event('frock-settings'))
     return
   }
   if(id==='holdPan'){
@@ -142,4 +178,4 @@ window.addEventListener('keyup',e=>{
   held=null
   if(e.code!=='Space')equivalent(target,'space',false,'keyup')
 },true)
-window.addEventListener('blur',()=>{held=null})
+window.addEventListener('blur',()=>{held=null;pointer=null})

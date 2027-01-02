@@ -46,10 +46,11 @@ export default function CalloutDialog({item,editing,source,targetText,onApply,on
   const [draft,setDraft]=useState(()=>({...item,text:item.text??''}))
   const [mode,setMode]=useState(item.target?'text':'note')
   const patch=fields=>setDraft(prev=>({...prev,...fields}))
-  const isNote=mode==='note',pick=!isNote&&!item.target
+  const underline=item.kind==='underline'
+  const isNote=!underline&&mode==='note',pick=!underline&&!isNote&&!item.target
   const stroke=hex(draft.stroke),fill=hex(draft.fill)
   const disabled=!stroke||!fill||(isNote&&!draft.text.trim())
-  const title=editing?t('编辑批注连线','Edit callout'):t('批注连线','Add callout')
+  const title=underline?t('编辑下划线','Edit underline'):editing?t('编辑批注连线','Edit callout'):t('批注连线','Add callout')
   const action=pick?t('选择目标文字','Select target text'):editing?t('保存修改','Save changes'):t('添加批注','Add callout')
   useLayoutEffect(()=>{
     const el=dialog.current
@@ -60,7 +61,7 @@ export default function CalloutDialog({item,editing,source,targetText,onApply,on
   function submit(repick=false){
     if(disabled)return
     const next={...draft,stroke,fill,text:isNote?draft.text:''}
-    if(isNote||repick)delete next.target
+    if(underline||isNote||repick)delete next.target
     if(pick||repick)onPickTarget(next)
     else onApply(next)
   }
@@ -80,15 +81,17 @@ export default function CalloutDialog({item,editing,source,targetText,onApply,on
         <button type="button" aria-label={t('关闭','Close')} onClick={onCancel}><Icon name="close" size={16}/></button>
       </header>
       <div className="callout-fields">
-        <div className="callout-preview" aria-label={t('连线预览','Callout preview')}
+        <div className="callout-preview" aria-label={underline?t('下划线预览','Underline preview'):t('连线预览','Callout preview')}
           style={{'--co-stroke':stroke||item.stroke,'--co-fill':fill||item.fill,'--co-ink':calloutInk(fill||item.fill)}}>
-          <span title={source} className={draft.kind==='box'?'co-preview-box':'co-preview-wave'}>{source}</span>
-          <svg width="52" height="18" viewBox="0 0 52 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <span title={source} className={'co-preview-'+draft.kind}>{source}</span>
+          {!underline&&<><svg width="52" height="18" viewBox="0 0 52 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="3" cy="9" r="1.7" fill="currentColor"/><path d="M5 9H49m-5-5 5 5-5 5"/>
           </svg>
-          <span className="co-preview-box">{isNote?draft.text.trim()||t('批注内容','Your note'):targetText||t('目标文字','Target text')}</span>
+          <span className="co-preview-box">{isNote?draft.text.trim()||t('批注内容','Your note'):targetText||t('目标文字','Target text')}</span></>}
         </div>
         <div className="callout-options">
+          {underline?<ColorField name="stroke" label={t('线条颜色','Line color')} value={draft.stroke}
+            fallback={item.stroke} change={value=>patch({stroke:value})}/>:
           <div className="callout-segment" role="group" aria-label={t('原文标记','Source style')}>
             <button type="button" data-kind="box" aria-pressed={draft.kind==='box'} onClick={()=>patch({kind:'box'})}>
               <Icon name="plain" size={16}/>{t('方框','Box')}</button>
@@ -96,14 +99,14 @@ export default function CalloutDialog({item,editing,source,targetText,onApply,on
               <svg width="16" height="14" aria-hidden="true" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.4">
                 <path d="M2 3h12M2 6h8M1 11q1.75-3 3.5 0t3.5 0t3.5 0t3.5 0"/>
               </svg>{t('波浪线','Wavy line')}</button>
-          </div>
+          </div>}
           <div className="callout-swatches" role="group" aria-label={t('预设配色','Color presets')}>
             {palettes.map(([edge,bg,cn,en])=><button type="button" key={edge}
-              title={t(cn,en)} aria-label={t(cn,en)} aria-pressed={edge===stroke&&bg===fill}
+              title={t(cn,en)} aria-label={t(cn,en)} aria-pressed={edge===stroke&&(underline||bg===fill)}
               onClick={()=>patch({stroke:edge,fill:bg})}><i style={{borderColor:edge,backgroundColor:bg}}/></button>)}
           </div>
         </div>
-        <div className="callout-options callout-colors">
+        {!underline&&<><div className="callout-options callout-colors">
           <ColorField name="stroke" label={t('边框与箭头','Border & arrow')} value={draft.stroke} fallback={item.stroke} change={value=>patch({stroke:value})}/>
           <ColorField name="fill" label={t('框内填充','Fill')} value={draft.fill} fallback={item.fill} change={value=>patch({fill:value})}/>
         </div>
@@ -125,12 +128,13 @@ export default function CalloutDialog({item,editing,source,targetText,onApply,on
         <div className="callout-target">
           <span>{targetText}</span>
           <button type="button" className="callout-pick" disabled={disabled} onClick={()=>submit(true)}>{t('重新选择','Reselect')}</button>
-        </div>}
+        </div>}</>}
       </div>
       {(error||!stroke||!fill)&&<p className="callout-error" role="alert">{error||t('请输入六位十六进制颜色，例如 #3574c5。','Enter a six-digit hex color such as #3574c5.')}</p>}
       <footer>
-        {editing&&<button type="button" className="callout-remove" onClick={onRemove} title={t('删除批注，保留正文','Remove the callout and keep the original text')}>
-          <Icon name="trash" size={15}/>{t('删除批注','Remove')}</button>}
+        {editing&&<button type="button" className="callout-remove" onClick={onRemove}
+          title={underline?t('删除下划线，保留正文','Remove the underline and keep the original text'):t('删除批注，保留正文','Remove the callout and keep the original text')}>
+          <Icon name="trash" size={15}/>{underline?t('删除下划线','Remove underline'):t('删除批注','Remove')}</button>}
         <button className="callout-cancel" type="button" onClick={onCancel}>{t('取消','Cancel')}</button>
         <button type="submit" disabled={disabled} className={'callout-apply'+(pick?' callout-pick':'')}>{action}</button>
       </footer>

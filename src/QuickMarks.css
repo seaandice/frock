@@ -1,0 +1,33 @@
+.frock-quick-lines {
+  position:absolute;left:0;top:0;width:100px;height:1px;overflow:visible;
+  pointer-events:none;z-index:3;fill:none;stroke-width:1.8;stroke-linecap:round
+}
+.frock-quick-lines .quick-line-hit {pointer-events:stroke;stroke:transparent;cursor:pointer}
+.frock-quick-lines [data-question]:is(:hover,.is-selected) .quick-line-hit {stroke:currentColor;stroke-opacity:.11}
+.frock-quick-lines [data-question] :is(.quick-line-head,circle) {pointer-events:all;cursor:pointer}
+.frock-quick-lines .is-selected circle {pointer-events:all;cursor:grab}
+.frock-quick-lines .is-selected circle[fill=transparent] {stroke-opacity:.56}
+.markdown-workspace.quick-mark-active, .markdown-workspace.quick-mark-active .cm-content,
+.markdown-workspace.quick-mark-active .cm-content *, .quick-mark-active .frock-quick-lines * {cursor:crosshair}
+.quick-mark-hint {
+  position:absolute;z-index:20;bottom:44px;left:50%;transform:translateX(-50%);max-width:94%;
+  display:flex;align-items:center;gap:12px;padding:7px 10px 7px 14px;
+  color:var(--body-ink);background:var(--surface);border:1px solid var(--line,var(--border));
+  border-radius:12px;box-shadow:0 4px 18px #192e531a;
+  font:500 12px/1.5 -apple-system,system-ui,sans-serif;pointer-events:none
+}
+.quick-mark-hint button {
+  flex:none;padding:4px 8px;border:0;border-radius:6px;cursor:pointer;pointer-events:auto;
+  color:var(--accent-ink);background:var(--accent-soft);font:inherit
+}
+.quick-mark-hint button:hover {background:var(--tool-hover)}
+
+.frock-quick-lines .quick-frame-hit {pointer-events:stroke;stroke:transparent;cursor:move}
+.frock-quick-lines .quick-frame-edge {pointer-events:none;fill:currentColor;fill-opacity:.025}
+.frock-quick-lines :is([data-text-frame], [data-frame-draft]):is(.is-selected,.is-docked,.is-preview,:hover) .quick-frame-edge {
+  fill-opacity:.055
+}
+.frock-quick-lines [data-grip] {pointer-events:all;cursor:nwse-resize}
+.frock-quick-lines [data-grip="ne"], .frock-quick-lines [data-grip="sw"] {cursor:nesw-resize}
+.quick-mark-active .frock-quick-lines :is(.quick-frame-hit,.quick-line-hit,.quick-line-head,[data-grip],circle) {pointer-events:none}
+.quick-mark-hint {width:max-content;box-sizing:border-box}

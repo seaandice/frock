@@ -1,11 +1,13 @@
 import {useCallback,useLayoutEffect,useRef,useState} from 'react'
 import {t,useLanguage} from './i18n.js'
-import {categoryName} from './shortcutKeys.js'
+import {categoryName,settingsChord} from './shortcutKeys.js'
 import Icon from './Icons'
 import {commands,fromEvent,getConflicts,keyLabel,resetShortcuts,setRecording,setShortcut,useShortcuts,validateShortcut} from './shortcuts'
 import './ShortcutSettings.css'
 
-const groups = [...new Set(commands.map(command=>command.group))]
+// The standalone web canvas has no Markdown workspace or native app menus.
+const canvasCommands=commands.filter(c=>c.contexts.some(scope=>scope==='board'||scope==='card')||
+  ['settings','newProject','openProject','save','saveAs','undo','redo'].includes(c.id))
 const glyphs = {command:'⌘',cmd:'⌘',mod:'⌘',meta:'⌘',option:'⌥',alt:'⌥',shift:'⇧',ctrl:'⌃',control:'⌃'}
 
 function searchableKey(value){
@@ -29,11 +31,14 @@ function matches(command,binding,query){
   return combo.includes(needle)||shown.includes(needle)
 }
 
-export default function ShortcutSettings({done,initialQuery=''}){
+export default function ShortcutSettings({done,initialQuery='',canvasOnly=false}){
   const english=useLanguage()==='en'
   const bindings=useShortcuts()
+  const catalog=canvasOnly?canvasCommands:commands
+  const groups=[...new Set(catalog.map(c=>c.group))]
   const [query,search]=useState(initialQuery)
   const [filter,choose]=useState('')
+  const [view,setView]=useState('all')
   const [active,record]=useState(null)
   const [pending,showPending]=useState(null)
   const [notice,say]=useState('')
@@ -43,8 +48,10 @@ export default function ShortcutSettings({done,initialQuery=''}){
   const lastButton=useRef(null)
   const searchBox=useRef(null)
   const custom=commands.filter(c=>bindings[c.id]!==c.defaultKey)
-  const visible=(filter==='custom'?custom:commands).filter(c=>
-    (!filter||filter==='custom'||c.group===filter)&&matches(c,bindings[c.id],query.toLowerCase().trim()))
+  const needle=query.toLowerCase().trim()
+  const results=catalog.filter(c=>(!filter||c.group===filter)&&matches(c,bindings[c.id],needle))
+  const subsets={all:results,custom:results.filter(c=>bindings[c.id]!==c.defaultKey),empty:results.filter(c=>!bindings[c.id])}
+  const visible=subsets[view]
   const sections=groups.map(group=>[group,visible.filter(c=>c.group===group)]).filter(([,rows])=>rows.length)
 
   const stop=useCallback(()=>{
@@ -52,7 +59,7 @@ export default function ShortcutSettings({done,initialQuery=''}){
     showPending(null)
     warn('')
     say('')
-  },[])
+  },[record,showPending,warn,say])
   const focusPrevious=useCallback(()=>{
     requestAnimationFrame(()=>{
       const button=lastButton.current
@@ -71,7 +78,7 @@ export default function ShortcutSettings({done,initialQuery=''}){
     say(combo?t('「'+command.label+'」已设为 '+keyLabel(combo),command.label+' is now '+keyLabel(combo)):
       t('已清除「'+command.label+'」的快捷键','Shortcut cleared for '+command.label))
     focusPrevious()
-  },[focusPrevious,stop])
+  },[focusPrevious,stop,showPending,say])
 
   useLayoutEffect(()=>{
     if(!active)return
@@ -87,12 +94,17 @@ export default function ShortcutSettings({done,initialQuery=''}){
       if(problem){warn(problem);return}
       assign(active,combo)
     }
+    const captureChord=()=>{
+      if(active.id==='settings'&&active.defaultKey===settingsChord)assign(active,settingsChord)
+    }
     const outside=e=>{if(!lastButton.current?.contains(e.target))stop()}
     setRecording(true)
+    window.addEventListener('frock-settings-chord',captureChord)
     window.addEventListener('keydown',capture,true)
     window.addEventListener('pointerdown',outside,true)
     window.addEventListener('blur',stop)
     return ()=>{
+      window.removeEventListener('frock-settings-chord',captureChord)
       window.removeEventListener('keydown',capture,true)
       window.removeEventListener('pointerdown',outside,true)
       window.removeEventListener('blur',stop)
@@ -113,7 +125,7 @@ export default function ShortcutSettings({done,initialQuery=''}){
     window.addEventListener('keydown',escape,true)
     return ()=>window.removeEventListener('keydown',escape,true)
   },[pending,stop,focusPrevious])
-  useLayoutEffect(()=>{list.current.scrollTop=0},[query,filter])
+  useLayoutEffect(()=>{list.current.scrollTop=0},[query,filter,view])
 
   function start(event,command){
     stop()
@@ -131,6 +143,8 @@ export default function ShortcutSettings({done,initialQuery=''}){
       resetShortcuts()
       stop()
       choose('')
+      setView('all')
+      search('')
       say(t('已还原全部默认快捷键','All default shortcuts restored.'))
       searchBox.current.focus()
     }else assign(pending.command,pending.combo,pending.conflicts.map(c=>c.id))
@@ -149,9 +163,16 @@ export default function ShortcutSettings({done,initialQuery=''}){
         </label>
         <select className="shortcut-filter" value={filter} aria-label={t('按分类筛选快捷键','Filter shortcuts by category')} onChange={e=>{stop();choose(e.target.value)}}>
           <option value="">{t('全部分类','All categories')}</option>
-          <option value="custom">{t('已自定义（'+custom.length+'）','Customized ('+custom.length+')')}</option>
           {groups.map(group=><option key={group} value={group}>{categoryName(group)}</option>)}
         </select>
+      </div>
+      <div className="shortcut-views" role="group" aria-label={t('按键位状态筛选','Filter by binding status')}>
+        {[
+          ['all',t('全部','All')],['custom',t('已自定义','Customized')],['empty',t('未设置','Unassigned')]
+        ].map(([key,label])=><button type="button" key={key} data-shortcut-view={key}
+          aria-pressed={view===key} onClick={()=>{stop();setView(key)}}>
+          {label}<span>{subsets[key].length}</span>
+        </button>)}
       </div>
       {pending?<div className="shortcut-confirm">
         <div role="alert">{pending.reset?
@@ -162,13 +183,13 @@ export default function ShortcutSettings({done,initialQuery=''}){
         <button type="button" className={pending.reset?'shortcut-confirm-reset':'shortcut-replace'} onClick={apply}>{pending.reset?t('确认还原','Restore'):t('替换','Replace')}</button>
       </div>:<div className="shortcut-hint" aria-live="polite" aria-atomic="true" data-error={!!error} data-active={!!active}>
         {active?<><span>{error||t('正在录制「'+active.label+'」，请按下新组合键。','Press a new shortcut for '+active.label+'.')}</span><button type="button" onClick={cancel}>{t('取消','Cancel')} <kbd>Esc</kbd></button></>:
-          <><span>{notice||t('点按右侧键位，再按下想用的组合键。','Click a shortcut, then press a new key combination.')}</span><span>{visible.length}{t(' 项',visible.length===1?' command':' commands')}</span></>}
+          <span>{notice||t('点按键位，再按下新的组合键。更改会自动保存。','Click a shortcut and press the new keys. Changes save automatically.')}</span>}
       </div>}
       <div className="shortcut-list" ref={list} aria-label={t('快捷键列表','Shortcut list')} role="region">
         {!visible.length&&<div className="shortcut-empty">
           <Icon name="typewriter" size={25}/>
-          {filter==='custom'&&!custom.length?t('还没有自定义快捷键','No custom shortcuts yet'):t('没有匹配的命令或快捷键','No matching commands or shortcuts')}
-          <button type="button" onClick={()=>{stop();choose('');search('');searchBox.current.focus()}}>{t('查看全部','Show all')}</button>
+          {view==='custom'&&!custom.length?t('还没有自定义快捷键','No custom shortcuts yet'):t('没有匹配的命令或快捷键','No matching commands or shortcuts')}
+          <button type="button" onClick={()=>{stop();choose('');setView('all');search('');searchBox.current.focus()}}>{t('查看全部','Show all')}</button>
         </div>}
         {sections.map(([group,rows])=><div role="group" aria-label={categoryName(group)} key={group}>
           <h3>{categoryName(group)}</h3>
@@ -184,7 +205,8 @@ export default function ShortcutSettings({done,initialQuery=''}){
               className="shortcut-row">
               <div className="shortcut-label" title={[categoryName(c.scope),c.description].filter(Boolean).join(' · ')}>
                 <span>{c.label}</span>
-                {c.description&&<small>{c.description}</small>}
+                {value===settingsChord?<small>{t('同时按下 Command 和 Shift，松开两键后打开','Press Command and Shift together, then release both')}</small>:
+                  c.description&&<small>{c.description}</small>}
               </div>
               <span className="shortcut-scope">{scope}</span>
               <button type="button" className="shortcut-key" aria-pressed={current} data-empty={!value}

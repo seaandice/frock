@@ -10,20 +10,35 @@ const scopes={
   '笔记正文':['live','classic','rich'],'实时与经典':['live','classic'],'连续编辑':['live'],'增强编辑':['rich'],
   '增强与卡片':['rich','card'],'表格':['table'],'文件树':['tree'],
   '画布':['board','inline'],'主画布':['board'],'内嵌画布':['inline'],
+  'Markdown 正文':['live','classic','rich','source'],
+  '笔记批注与画布':['live','classic','rich','source','board','inline','card','inlineText'],
   '卡片文字':['card','inlineText'],'AI 对话':['chat'],'正文与画布':['live','classic','rich','source','table','calendar','reader','board','inline'],
   '编辑器':['live','classic','rich','card'],'查找栏与正文':['live','search'],
 }
 export const commands=[]
+// Only the Mac host can detect a complete modifier-only gesture.
+export const settingsChord='Mod-Shift'
+const macHost=typeof window==='undefined'||!!window.webkit?.messageHandlers?.canvas
+const settingsDefault=macHost?settingsChord:window.frockDesktop?'Mod-2':'Mod-,'
 function add(group,scope,rows,native=false){
   for(const [id,label,defaultKey='',description] of rows)
-    commands.push({id,get label(){return t(label,commandNames[id]||label)},group,scope,defaultKey,description,native,contexts:scopes[scope]})
+    commands.push({id,get label(){return t(label,commandNames[id]||label)},group,scope,defaultKey,
+      get description(){return description&&t(...description)},native,contexts:scopes[scope]})
 }
+add('批注与连线','Markdown 正文',[
+  ['textFrame','文字框','Mod-t',['选中文字一键加框，也可拖动绘制','Frame selected text or drag to draw a box']]
+])
+add('批注与连线','笔记批注与画布',[
+  ['question','问题连线','Mod-q',['依次点击起点和终点，绘制曲线箭头','Click the start and end points to draw a curved arrow']],
+  ['underline','批注下划线','Mod-l',['在文字下方划线','Underline a passage']]
+])
+add('批注与连线','连续编辑',[['callout','批注连线','Mod-Shift-m',['为选中文字添加批注或关联另一段文字','Add a note or link two passages']]])
 add('应用与文件','全局',[
-  ['settings','打开设置','Mod-,'],['newProject','新建项目','Mod-n'],['openProject','打开项目','Mod-o'],
+  ['settings','打开设置',settingsDefault],['newProject','新建项目','Mod-n'],['openProject','打开项目','Mod-o'],
   ['newWindow','新建窗口','Mod-Shift-n'],['save','保存','Mod-s'],['saveAs','画布另存为','Mod-Shift-s'],
   ['toggleSidebar','切换侧边栏','Mod-1'],['connectServer','连接服务器'],['openCloud','打开云端项目'],
   ['copyCloud','复制项目到云端'],['openMany','在多个窗口中打开'],['minimize','最小化窗口','Mod-m'],
-  ['closeWindow','关闭窗口','Mod-w'],['quit','退出 frock','Mod-q']
+  ['closeWindow','关闭窗口','Mod-w'],['quit','退出 frock','Mod-Alt-q']
 ],true)
 add('应用与文件','全局',[['projectBar','切换项目栏','Mod-Alt-t'],['assistant','打开或关闭 AI 助手','Mod-j']])
 add('应用与文件','文件树',[['rename','重命名文件','f2'],['treeMenu','文件操作菜单','Shift-f10']])
@@ -45,7 +60,6 @@ add('文字格式','Markdown',[
   ['bold','加粗','Mod-b'],['italic','斜体','Mod-i'],['code','行内代码','Mod-e'],['link','插入链接','Mod-k'],
   ...Array.from({length:7},(_,i)=>['h'+i,i?i+' 级标题':'正文样式','Mod-Alt-'+i])
 ])
-add('文字格式','连续编辑',[['callout','批注连线','Mod-Shift-m']])
 add('文字格式','实时与经典',[
   ['strike','删除线','Mod-Shift-x'],['highlight','高亮','Mod-Shift-h'],
   ['list','无序列表'],['number','有序列表'],['task','任务列表'],['quote','引用']
@@ -126,6 +140,7 @@ export function fromEvent(e){
   return canonical(key,isMac?e.metaKey:e.ctrlKey,isMac?e.ctrlKey:e.metaKey,e.altKey,e.shiftKey)
 }
 export function parts(combo){
+  if(combo===settingsChord)return {key:'',meta:true,ctrl:false,alt:false,shift:true}
   const flags=combo.split('-'),key=flags.pop()
   return {key,meta:flags.includes('Mod'),ctrl:flags.includes('Ctrl'),alt:flags.includes('Alt'),shift:flags.includes('Shift')}
 }
@@ -136,12 +151,14 @@ export function nativeKey(combo){
 }
 export function keyLabel(combo){
   if(!combo)return ''
+  if(combo===settingsChord)return '⌘⇧'
   const {key,meta,ctrl,alt,shift}=parts(combo)
   const label=nameLabel[key]||literals[key]||key.toUpperCase()
   return isMac?(ctrl?'⌃':'')+(alt?'⌥':'')+(shift?'⇧':'')+(meta?'⌘':'')+label:
     [meta&&'Ctrl',ctrl&&'Meta',alt&&'Alt',shift&&'Shift',label].filter(Boolean).join('+')
 }
 export function keyEventOptions(combo){
+  if(combo===settingsChord)return null // No individual keydown represents both releases.
   const {key,meta,ctrl,alt,shift}=parts(combo)
   const code=reverse[key]||names[key]||(key==='space'?'Space':/^\d$/.test(key)?'Digit'+key:key.length===1?'Key'+key.toUpperCase():key.toUpperCase())
   const value=names[key]||literals[key]||(/^f\d+$/.test(key)||shift?key.toUpperCase():key)
@@ -151,6 +168,7 @@ export function validateShortcut(id,combo){
   const command=byId.get(id)
   if(!command)return t('未找到这项操作','Command not found')
   if(combo==='')return ''
+  if(macHost&&id==='settings'&&combo===settingsChord)return ''
   if(typeof combo!=='string')return t('无法识别此快捷键','Unrecognized shortcut')
   const {key,meta,ctrl,alt,shift}=parts(combo)
   if(!allowed(key)||canonical(key,meta,ctrl,alt,shift)!==combo)return t('请按下完整的快捷键','Press the full key combination.')

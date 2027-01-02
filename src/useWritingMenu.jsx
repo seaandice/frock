@@ -71,6 +71,7 @@ export function useWritingMenu({fileKey,mode,editor,pane,notice,desktop,change,l
   const {point,field,cell,code,fence,view,kind}=site
   const selected=kind!=='caret'
   const range=kind==='range'
+  const selectCode=!!site.section&&mode===0
   const currentView=()=>{
     if(view)return view.dom.isConnected?view:null
     const cm=pane.current?.querySelector('.block-input .cm-editor')
@@ -93,13 +94,13 @@ export function useWritingMenu({fileKey,mode,editor,pane,notice,desktop,change,l
     {label:loc('剪切','Cut'),icon:'cut',hint:hint('cut'),disabled:!selected||range,run:clipboard('cut')},
     {label:loc('复制','Copy'),icon:'copy',hint:hint('copy'),disabled:!selected,run:clipboard('copy')},
     {label:loc('粘贴','Paste'),icon:'paste',hint:hint('paste'),disabled:range,run:clipboard('paste')},
-    {label:code?loc('全选代码','Select all code'):cell?loc('全选单元格','Select cell'):mode===0&&!site.live?loc('全选当前段落','Select paragraph'):loc('全选文档','Select document'),icon:'marquee',hint:hint('selectAll'),disabled:range,run:all}
+    {label:code?loc('全选代码','Select all code'):cell?loc('全选单元格','Select cell'):mode===0&&!site.live?loc('全选当前段落','Select paragraph'):loc('全选文档','Select document'),icon:'marquee',hint:selectCode?'':hint('selectAll'),disabled:range,run:all}
   ]
   if(site.section){
     const {from,to}=site.section
     const select=()=>{view.dispatch({selection:{anchor:from,head:to}});view.focus()}
     items.push(null,
-      {label:loc('全选代码','Select all code'),icon:'marquee',run:select},
+      {label:loc('全选代码','Select all code'),icon:'marquee',hint:selectCode?hint('selectAll'):'',run:select},
       {label:loc('复制整段代码','Copy code block'),icon:'code',disabled:from===to,run:()=>{select();clipboard('copy')()}},
       {label:loc('在下方写正文','Write below'),icon:'text',hint:hint('exitCode'),run:()=>{select();afterFence(view)}})
   }else if(code){

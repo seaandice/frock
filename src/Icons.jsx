@@ -1,4 +1,5 @@
 const paths = {
+  flowchart:'M8 2h8v6H8zM2 16h7v6H2zM15 16h7v6h-7zM12 8v4M5.5 16v-4h13v4',
   callout:'M3 3h12v6H3zM6 9v8h5m-3-3 3 3-3 3m6-7h7v8h-7z',
   cut:'M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0ZM8.5 8l11.8 11.3M8.5 16L20.3 4.7',
   paste:'M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9zM8 12h8m-8 4h5',

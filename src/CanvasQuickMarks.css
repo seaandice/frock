@@ -1,0 +1,30 @@
+:is(.board-surface,.ic-stage) > .canvas-quick-marks {
+  position:absolute;inset:0;width:100%;height:100%;z-index:4;
+  pointer-events:none;overflow:hidden;color:#3574c5;fill:none;
+  stroke:currentColor;stroke-width:1.8;stroke-linecap:round
+}
+.canvas-quick-marks .canvas-mark-hit {stroke:transparent;stroke-width:9}
+.canvas-quick-marks .canvas-mark-tip {fill:currentColor;stroke:none}
+.canvas-quick-marks g[data-kind=question] .canvas-mark-hit {stroke-width:10}
+.canvas-quick-marks:not([data-drawing],[data-passive]) .canvas-mark-tip {pointer-events:fill;cursor:pointer}
+.canvas-quick-marks :is(g:hover,.is-selected) .canvas-mark-hit {stroke:currentColor;stroke-opacity:.16}
+.canvas-quick-marks:not([data-drawing],[data-passive]) .canvas-mark-hit {pointer-events:stroke;cursor:pointer}
+.canvas-quick-marks:not([data-passive]) .is-selected circle {pointer-events:all;cursor:grab}
+:is(.board-surface,.ic-stage) > .canvas-quick-marks[data-drawing] {
+  pointer-events:all;cursor:crosshair
+}
+:is(.board-surface,.ic-stage):has(> .canvas-quick-marks[data-drawing]) :is(.board-empty,.ic-empty) {
+  visibility:hidden
+}
+.canvas-mark-hint.controls {
+  position:absolute;left:50%;bottom:68px;transform:translateX(-50%);z-index:6;
+  display:flex;gap:12px;align-items:center;width:max-content;max-width:94%;padding:7px 10px 7px 14px;
+  color:var(--body-ink);background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 4px 18px #192e531a;font:500 12px/1.5 -apple-system,system-ui,sans-serif;pointer-events:none
+}
+.ic-stage > .canvas-mark-hint {top:10px;bottom:auto}
+.canvas-mark-hint.controls button {
+  flex:none;padding:4px 8px;border:0;border-radius:6px;cursor:pointer;pointer-events:auto;
+  color:var(--accent-ink);background:var(--accent-soft);font:inherit
+}
+.canvas-mark-hint.controls button:hover {background:var(--tool-hover,var(--surface-soft))}

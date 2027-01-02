@@ -26,7 +26,8 @@
 .studio-live .ink-rule {color:transparent;background:linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat}
 .studio-live .ink-inline {font:.9em Menlo,monospace;background:var(--soft-fill);border-radius:4px;padding:.15em .22em}
 .studio-live .cm-line.ink-code,.studio-live[data-source=true] .cm-line {font:var(--studio-code)/1.7 Menlo,monospace;letter-spacing:0}
-.studio-live .cm-line.ink-code {padding-inline:16px;background:var(--soft-fill);border-inline:1px solid var(--line)}
+/* CodeMirror paints selections behind the lines and hides native selection. */
+.studio-live .cm-line.ink-code {padding-inline:16px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-inline:1px solid var(--line)}
 .studio-live .live-close-fence {
   margin-inline-start:12px;padding:2px 9px;border-radius:6px;border:1px solid var(--border);
   color:var(--accent-ink);background:var(--surface);font:500 12px/1.5 system-ui;
@@ -35,7 +36,7 @@
 .studio-live .live-close-fence:hover {background:var(--accent-soft)}
 .studio-live .ink-code-top {border-top:1px solid var(--line);border-radius:9px 9px 0 0;padding-top:7px}
 .studio-live .ink-code-bottom {border-bottom:1px solid var(--line);border-radius:0 0 9px 9px;padding-bottom:7px}
-.studio-live .cm-focused .ink-code.ink-current,.studio-live .cm-activeLine {background:var(--accent-soft)}
+.studio-live .cm-focused .ink-code.ink-current,.studio-live .cm-activeLine {background:color-mix(in srgb,var(--accent-ink) 9%,transparent)}
 .studio-live .cm-content input[type=checkbox] {margin-inline:1px 4px;vertical-align:middle;cursor:pointer;width:15px;height:15px}
 .studio-live .live-focus .cm-focused .cm-line:not(.ink-current) {opacity:.44}
 .studio-live .live-widget {font:var(--studio-size)/var(--studio-line) var(--studio-font);white-space:normal;min-width:0;width:100%;cursor:default}
@@ -67,3 +68,20 @@
 .studio-live .live-widget:hover .live-source,.studio-live .live-widget .live-source:focus-visible {opacity:1}
 .studio-live .live-widget .live-source:hover {color:var(--accent-ink);background:var(--accent-soft)}
 .studio-live .cm-line.ink-metadata {font-size:1px;line-height:1px}
+
+/* Keep the language and closing fence editable. The control is not document text. */
+.studio-live .ink-code-top:has(.live-code-control) {position:relative;padding-right:114px;min-height:33px}
+.studio-live .ink-code-top .live-code-control {
+  position:absolute;right:6px;top:5px;display:inline-flex;cursor:default;
+  font:12px/1.5 -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none
+}
+.studio-live .live-code-folded {min-height:36px}
+.studio-live .ink-code-bottom:has(.live-write-below) {position:relative;min-height:31px}
+.studio-live .live-write-below {
+  position:absolute;right:6px;bottom:4px;padding:2px 6px;border:0;border-radius:6px;
+  font:500 12px/1.5 -apple-system,system-ui,sans-serif;letter-spacing:normal;color:var(--muted);
+  cursor:pointer;white-space:nowrap;background:transparent;user-select:none;-webkit-user-select:none
+}
+.studio-live .live-write-below:hover,.studio-live .live-write-below:focus-visible {
+  color:var(--accent-ink);background:var(--tool-hover)
+}

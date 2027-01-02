@@ -14,6 +14,13 @@
   text-decoration:underline wavy var(--co-stroke) 1.6px;
   text-decoration-skip-ink:none;text-underline-offset:.22em
 }
+.studio-live .frock-callout-mark.frock-underline {
+  text-decoration:underline solid var(--co-stroke) max(1.5px,.1em);
+  text-decoration-skip-ink:none;text-underline-offset:.2em
+}
+.studio-live .frock-callout-mark.frock-underline:hover {
+  background-color:color-mix(in srgb,var(--co-stroke) 9%,transparent)
+}
 .studio-live .frock-callout-mark.frock-pending {outline:1px dashed var(--co-stroke);outline-offset:3px}
 .studio-live .frock-note-row {display:flex;min-width:0;cursor:default;padding:30px 3px 12px}
 .studio-live .frock-note-row[data-align=center] {justify-content:center}

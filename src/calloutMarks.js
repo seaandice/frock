@@ -1,6 +1,7 @@
 import {EditorView,Decoration,WidgetType} from '@codemirror/view'
 import {StateEffect,StateField} from '@codemirror/state'
 import {calloutItems} from './calloutState.js'
+import {isPointMark} from './calloutData.js'
 import {calloutArrows} from './calloutArrows.js'
 import {t,subscribeLanguage} from './i18n.js'
 
@@ -66,6 +67,11 @@ class Note extends WidgetType {
 }
 
 function highlight(item,target,isPending){
+  if(item.kind==='underline')return Decoration.mark({
+    class:'frock-callout-mark frock-underline',
+    attributes:{'data-callout':item.id,style:'--co-stroke:'+item.stroke,
+      title:t('双击修改下划线颜色或删除','Double-click to recolor or remove this underline')}
+  })
   const cls=target?'target':'source frock-'+item.kind
   return Decoration.mark({class:'frock-callout-mark frock-'+cls+(isPending?' frock-pending':''),
     attributes:{'data-callout':item.id,style:colors(item),title:item.target?
@@ -81,9 +87,9 @@ export function calloutLayer(open){
       const ranges=[]
       const draft=state.field(pending)
       const mark=item=>{
-        if(item.orphan||item.to>state.doc.length||item.from>=item.to)return
+        if(isPointMark(item)||item.orphan||item.to>state.doc.length||item.from>=item.to)return
         ranges.push(highlight(item,false,item===draft).range(item.from,item.to))
-        if(item===draft)return
+        if(item===draft||item.kind==='underline')return
         if(item.target){
           const {from,to}=item.target
           if(to<=state.doc.length&&from<to)ranges.push(highlight(item,true,false).range(from,to))

@@ -33,6 +33,8 @@ import {bindRegion} from './regionSelect'
 import {BoardFooter,EmptyBoard,SelectionBar,CardActions,BoardMenu} from './BoardTools'
 import {frameView,railWidth,groupBounds,gridStep,zoomFrom,marqueeBounds,intersecting,movingIds,selectionFor,copySelection,arrange,freeCardPosition} from './boardGeometry'
 import {layoutEdges} from './edgeLayout'
+import CanvasQuickMarks from './CanvasQuickMarks'
+import {canvasExtents,canvasMarks} from './canvasMarks'
 import './Board.css'
 import LogicBoard from './LogicBoard'
 import DiagramAI from './DiagramAI'
@@ -437,7 +439,7 @@ function App({ cloudBoard, cloudSaved, onSnapshot }) {
   const rightDocument = useRef(null)
   const contextMenuElement = useRef(null)
   const pointer = useRef(null)
-  const initialNodes = useRef(doc.nodes)
+  const initialDoc = useRef(doc)
   const initialLogic = useRef(logic)
 
   function commit(next, nextTitle = title) {
@@ -446,7 +448,7 @@ function App({ cloudBoard, cloudSaved, onSnapshot }) {
     setBoard({ doc: next, title: nextTitle })
   }
 
-  function fit(nodes = doc.nodes) {
+  function fit(nodes = canvasExtents(doc)) {
     setView(fittedView(stage.current, nodes))
   }
 
@@ -524,10 +526,10 @@ function App({ cloudBoard, cloudSaved, onSnapshot }) {
     if (recall(initialFilePath.current).view) return
     const surface=stage.current
     if(initialLogic.current&&surface.clientWidth&&surface.clientHeight){
-      setView(fitLogic(initialNodes.current,surface.clientWidth,surface.clientHeight))
+      setView(fitLogic(initialDoc.current.nodes,surface.clientWidth,surface.clientHeight))
       return
     }
-    const frame = requestAnimationFrame(() => setView(fittedView(stage.current, initialNodes.current)))
+    const frame = requestAnimationFrame(() => setView(fittedView(stage.current, canvasExtents(initialDoc.current))))
     return () => cancelAnimationFrame(frame)
   }, [])
 
@@ -585,7 +587,7 @@ function App({ cloudBoard, cloudSaved, onSnapshot }) {
     changeMode('pointer')
     const surface=stage.current
     setView(recall(linkedFile?.path).view ?? (next.doc.moyuDiagram==='logic'?
-      fitLogic(next.doc.nodes,surface.clientWidth,surface.clientHeight):fittedView(surface,next.doc.nodes)))
+      fitLogic(next.doc.nodes,surface.clientWidth,surface.clientHeight):fittedView(surface,canvasExtents(next.doc))))
   }
 
   function switchWorkspaceBoard(next, linkedFile) {
@@ -2271,7 +2273,11 @@ function App({ cloudBoard, cloudSaved, onSnapshot }) {
         </div>
         {overview && mode==='pointer' && !space && !precise && !gesture && !contextMenu && !workspaceVisible &&
           <OverviewPeek stage={stage} byId={byId} view={view}/>}
-        {!nodes.length&&mode==='pointer'&&<EmptyBoard create={()=>add('text')} frame={()=>changeMode('frame')}/>}
+        {!workspaceVisible&&<CanvasQuickMarks key={currentFile?.path??draftSequence} stage={stage}
+          doc={doc} view={view} onChange={commit} passive={!!(space||mode!=='pointer'||writing||focusedCard)}
+          blocked={!!(busy||switchTo||gesture||contextMenu||editing)}
+          onActivate={()=>{setSelected(null);changeMode('pointer')}}/>}
+        {!nodes.length&&!canvasMarks(doc).length&&mode==='pointer'&&<EmptyBoard create={()=>add('text')} frame={()=>changeMode('frame')}/>}
         <div className="toolbar controls" aria-label={t("画布工具", "Canvas tools")} role="toolbar" onPointerDown={event=>event.stopPropagation()}>
           <Tool icon="pointer" label={titleWithKey(t("选择", "Select"),'pointer')} active={mode==='pointer'&&!space} onClick={()=>changeMode('pointer')}/>
           {!simpleTools && navigationTools}

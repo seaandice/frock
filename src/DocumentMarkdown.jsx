@@ -13,6 +13,7 @@ import {trackSurface, remember, recall} from './readingPosition'
 import {highlights} from './highlight'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { EditorView as CodeEditorView } from '@codemirror/view'
 import { Crepe } from '@milkdown/crepe'
 import { commandsCtx, editorViewCtx, serializerCtx } from '@milkdown/kit/core'
 import { toggleLinkCommand, linkTooltipConfig } from '@milkdown/kit/component/link-tooltip'
@@ -20,7 +21,7 @@ import { defaults, fromEvent, keyEventOptions } from './shortcutKeys'
 import { uploadConfig } from '@milkdown/kit/plugin/upload'
 import {toggleMark,selectAll} from '@milkdown/kit/prose/commands'
 import {closeHistory,redo,undo} from '@milkdown/kit/prose/history'
-import { NodeSelection, Plugin, TextSelection } from '@milkdown/kit/prose/state'
+import { NodeSelection, Plugin, PluginKey, TextSelection } from '@milkdown/kit/prose/state'
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view'
 import { $inputRule, $prose, $remark } from '@milkdown/kit/utils'
 import { createCodeBlockInputRule } from '@milkdown/kit/preset/commonmark'
@@ -28,11 +29,17 @@ import { richFenceRule } from './richFence'
 import { webUrl } from './webLinks'
 import Icon from './Icons'
 import InlineCanvas from './InlineCanvas'
+import MermaidDiagram from './MermaidDiagram'
+import {isMermaid} from './mermaidSource'
+import CodeFoldButton from './CodeFoldButton'
+import {codeFoldKey,isCodeFolded,setCodeFolded} from './codeFolds'
+import {replaceSelectedCode} from './regionSelect'
 import WebPreview from './WebPreview'
 import DocumentEmbed from './DocumentEmbed'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import './documentImages.css'
+import './richCodeFolds.css'
 
 const richMath=$remark('frockFormulaParser',()=>remarkRichFormulas)
 const { Feature } = Crepe
@@ -97,32 +104,33 @@ function buildToolbar(builder) {
 const frontMatter = /^---[ \t]*\r?\n[\s\S]*?^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)(?:\r?\n)*/m
 const syntax = { strong: '**', emphasis: '*', strike_through: '~~', inlineCode: '`' }
 
-let mermaidModule
-let diagramId = 0
-
-function diagramPreview(source) {
-  const preview = document.createElement('figure')
-  preview.className = 'markdown-diagram'
-  preview.contentEditable = 'false'
-  preview.textContent = loc('正在绘制 Mermaid 图…','Rendering Mermaid diagram…')
-  if (source.length > 12000 || /^\s*---|%%\s*\{/m.test(source)) {
-    preview.textContent = loc('Mermaid 图过长或含有自定义配置。','The Mermaid diagram is too long or uses a custom configuration.')
-    return preview
-  }
-  mermaidModule ??= import('mermaid').then(({ default: mermaid }) => {
-    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', htmlLabels: false, maxEdges: 250 })
-    return mermaid
-  })
-  void mermaidModule.then(mermaid => mermaid.render(`frock-diagram-${++diagramId}`, source)).then(({ svg }) => {
-    const image = document.createElement('img')
-    image.alt = loc('Mermaid 图','Mermaid diagram')
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-    preview.replaceChildren(image)
-  }).catch(() => { preview.textContent = loc('无法绘制 Mermaid 图，请检查上方语法。','Could not draw the Mermaid diagram. Check the syntax above.') })
-  return preview
-}
-
 const widgetRoots = new WeakMap()
+
+// Keep the preview mounted while the user edits the preceding code block.
+// getPos tracks the widget even when text is inserted earlier in the document.
+function diagramWidget(position, index, fileKey, diagrams) {
+  return Decoration.widget(position, (view, getPos) => {
+    const element = document.createElement('div')
+    element.contentEditable = 'false'
+    const root = createRoot(element)
+    widgetRoots.set(element, root)
+    let previous
+    const update = () => {
+      const end = getPos()
+      if (end == null) return
+      const source = view.state.doc.resolve(end).nodeBefore?.textContent
+      if (source == null || source === previous) return
+      previous = source
+      root.render(<MermaidDiagram source={source} index={index} fileKey={fileKey}/>)
+    }
+    diagrams.set(element, update)
+    update()
+    return element
+  }, {
+    key: 'mermaid-preview-' + index, side: -1, stopEvent: () => true, ignoreSelection: true,
+    destroy(element) { diagrams.delete(element); releaseWidget(element) }
+  })
+}
 
 function webPreviewWidget(url, desktop, openLink, display) {
   const element = document.createElement('div')
@@ -159,6 +167,11 @@ function removeBlock(view, start, end) {
   view.focus()
 }
 
+function isTableMarker(node) {
+  return node?.type.name === 'paragraph' && node.childCount === 1 &&
+    node.firstChild.type.name === 'html' && tableMarkerId(node.firstChild.attrs.value)
+}
+
 function tableTools(position, active) {
   const label = loc('删除整张表格','Delete table')
   return Decoration.widget(position, (view, getPos) => {
@@ -177,8 +190,7 @@ function tableTools(position, active) {
       // Milkdown parses a standalone cell-document marker as an HTML atom
       // in its own paragraph. Never remove comments inside ordinary prose.
       const prev = view.state.doc.resolve(start).nodeBefore
-      const marker = prev?.type.name === 'paragraph' && prev.childCount === 1 &&
-        prev.firstChild.type.name === 'html' && tableMarkerId(prev.firstChild.attrs.value)
+      const marker = isTableMarker(prev)
       removeBlock(view, marker ? start - prev.nodeSize : start, start + table.nodeSize)
     }
     root.render(<button type="button" className="table-remove" title={label} aria-label={label}
@@ -187,8 +199,60 @@ function tableTools(position, active) {
   }, { side: 1, key: `table-tools-${label}-${active}`, stopEvent: () => true, ignoreSelection: true, destroy: releaseWidget })
 }
 
-function editorDecorations(state, { addCells, focusMode, loadCanvas, openCanvas, openLink, openDocument, desktop, images }) {
+// This lives beside the code node, outside Milkdown's recycled CodeMirror DOM.
+// The widget follows its block, including when the preceding text changes.
+function codeTools(position, node, folded, fileKey, folds) {
+  const language = node.attrs.language || ''
+  const lines = folded && node.textContent ? node.textContent.split('\n').length : 0
+  return Decoration.widget(position, (view, getPos) => {
+    const tools = document.createElement('div')
+    tools.className = 'rich-code-tools'
+    tools.contentEditable = 'false'
+    const root = createRoot(tools)
+    widgetRoots.set(tools,root)
+    function toggle() {
+      if (!tools.isConnected || view.isDestroyed || view.composing) return
+      const start = getPos()
+      const key = folds.keys.get(start)
+      if (!key || folds.doc !== view.state.doc) return
+      const block = view.state.doc.nodeAt(start)
+      if (block?.type.name !== 'code_block') return
+      const end = start + block.nodeSize
+      const { from, to } = view.state.selection
+      const inside = !folded && from < end && to > start
+      // Never leave a focused text field or selection inside hidden code.
+      if (!folded && (view.nodeDOM(start)?.contains(document.activeElement) || (inside && view.hasFocus())))
+        document.activeElement.blur()
+      const { tr, doc } = view.state
+      if (inside) {
+        for (const direction of [1,-1]) {
+          const next = TextSelection.findFrom(doc.resolve(direction === 1 ? end : start),direction,true)
+          if (next && next.$head.parent.type.name !== 'code_block') {
+            tr.setSelection(next)
+            break
+          }
+        }
+      }
+      setCodeFolded(fileKey,key,!folded)
+      view.dispatch(tr.setMeta('addToHistory',false).setMeta('markdownViewMode',true))
+    }
+    root.render(<CodeFoldButton language={language} lines={lines} folded={folded} onToggle={toggle}/>)
+    return tools
+  }, {
+    key: `rich-code-${folded}-${lines}-${language}`, side: 1,
+    stopEvent: () => true, ignoreSelection: true, destroy: releaseWidget,
+  })
+}
+
+function editorDecorations(state, { fileKey, folds, editing, diagrams, addCells, focusMode, loadCanvas, openCanvas, openLink, openDocument, desktop, images }) {
   const decorations = []
+  // Compute content keys only on document changes, never on cursor motion.
+  const seen = folds.doc !== state.doc ? new Map() : null
+  if (seen) {
+    folds.doc = state.doc
+    folds.keys.clear()
+  }
+  let diagramIndex = 0
   state.doc.descendants((node, position) => {
     if (node.type.name === 'table') {
       const { head } = state.selection
@@ -197,11 +261,22 @@ function editorDecorations(state, { addCells, focusMode, loadCanvas, openCanvas,
     }
     if (node.type.name !== 'code_block') return
     const language = node.attrs.language
+    if (language !== 'canvas' && language !== 'doc') {
+      if (seen) folds.keys.set(position,codeFoldKey(language,node.textContent,seen))
+      // Keyboard navigation or typing a duplicate snippet must not hide an active caret.
+      const active = editing && state.selection.head > position && state.selection.head < position + node.nodeSize
+      const folded = !active && isCodeFolded(fileKey,folds.keys.get(position))
+      decorations.push(codeTools(position,node,folded,fileKey,folds))
+      if (folded) decorations.push(Decoration.node(position,position+node.nodeSize,{class:'rich-code-folded'}))
+    }
+    if (isMermaid(language)) {
+      decorations.push(diagramWidget(position + node.nodeSize, diagramIndex++, fileKey, diagrams))
+      return false
+    }
     const source = node.textContent.trim()
     if (!source) return
     let render
-    if (language === 'mermaid') render = () => diagramPreview(source)
-    else if (language === 'canvas' && loadCanvas && !/[\r\n]/.test(source)) {
+    if (language === 'canvas' && loadCanvas && !/[\r\n]/.test(source)) {
       render = (view,getPos) => {
         const element = document.createElement('div')
         element.contentEditable = 'false'
@@ -217,8 +292,16 @@ function editorDecorations(state, { addCells, focusMode, loadCanvas, openCanvas,
           if (block?.type.name !== 'code_block' || block.attrs.language !== 'canvas' || block.textContent.trim() !== source) return
           removeBlock(view, end - block.nodeSize, end)
         }
+        const exit=(direction,event)=>{
+          if (!element.isConnected || view.isDestroyed || !view.editable || view.composing) return false
+          const end=getPos()
+          if (end==null) return false
+          const block=view.state.doc.resolve(end).nodeBefore
+          if(block?.type.name!=='code_block'||block.attrs.language!=='canvas')return false
+          enterProse(view,event,direction<0?end-block.nodeSize:end,direction<0)
+        }
         root.render(<InlineCanvas path={source} load={loadCanvas} open={openCanvas} openDocument={openDocument}
-          desktop={desktop} removeEmbed={removeEmbed} />)
+          desktop={desktop} removeEmbed={removeEmbed} onExit={exit} />)
         return element
       }
     } else if (language === 'web' || language === 'video') {
@@ -281,6 +364,148 @@ function documentSummary(doc) {
   const content = doc.textBetween(0, doc.content.size, '\n')
   const words = content.match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)?.length ?? 0
   return { headings, words }
+}
+
+function standaloneMedia(node) {
+  return node?.type.name === 'paragraph' && node.childCount === 1 &&
+    ['image','math_inline'].includes(node.firstChild.type.name)
+}
+
+function isStandaloneBlock(node) {
+  return node && (!node.isTextblock || node.type.name === 'code_block' || standaloneMedia(node))
+}
+
+// A paragraph before the first table or between two widgets is only a
+// landing place until the user types. Do not serialize it as a stray <br />.
+// Track the paragraph start across edits so Undo also restores a clean note.
+const landingLines = new PluginKey('frockLandingLines')
+function mapLandingLines(tr,positions) {
+  if (!tr.docChanged) return positions
+  const next = []
+  for (const pos of positions) {
+    const mapped = tr.mapping.mapResult(pos,1)
+    if (!mapped.deleted && tr.doc.nodeAt(mapped.pos)?.type.name === 'paragraph') next.push(mapped.pos)
+  }
+  const added = tr.getMeta(landingLines)
+  if (added != null) next.push(added)
+  return next
+}
+function withoutLandingLines(state) {
+  const { doc } = state
+  const positions = landingLines.getState(state)
+  if (!positions.length) return doc
+  const content = []
+  doc.forEach((node,pos) => {
+    if (node.content.size || !positions.includes(pos)) content.push(node)
+  })
+  return content.length && content.length !== doc.childCount ? doc.type.create(doc.attrs,content) : doc
+}
+
+function enterProse(view,event,boundary,up=false) {
+  const { doc, tr, schema } = view.state
+  let adjacent = up ? doc.resolve(boundary).nodeBefore : doc.nodeAt(boundary)
+  // Keep cell-document metadata immediately next to its table.
+  if (up && isTableMarker(adjacent)) {
+    boundary -= adjacent.nodeSize
+    adjacent = doc.resolve(boundary).nodeBefore
+  }
+  let pos = boundary + (up ? -1 : 1)
+  if (adjacent?.type.name !== 'paragraph' || adjacent.content.size) {
+    tr.insert(boundary,schema.nodes.paragraph.create()).setMeta(landingLines,boundary).setMeta('addToHistory',false)
+    pos = boundary + 1
+  }
+  event.preventDefault()
+  event.stopPropagation()
+  view.dispatch(tr.setSelection(TextSelection.create(tr.doc,pos)).scrollIntoView())
+  view.focus()
+}
+
+function bindBlockExit(view) {
+  const surface = view.dom.closest('.markdown-workspace') || view.dom
+  const pointer = event => {
+    if (!view.editable || view.composing || event.defaultPrevented || event.button !== 0 ||
+        event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+    const { doc } = view.state
+    const bare = event.target.contains(view.dom)
+    const last = doc.lastChild
+    if (!last) return
+    const blank = last.type.name === 'paragraph' && !last.content.size
+    const start = blank ? doc.content.size - last.nodeSize : doc.content.size
+    const line = blank && view.nodeDOM(start)
+    if (!bare && !(line && line.contains(event.target))) return
+    // A folded source may have no height. Respect its visible header or the
+    // diagram below it, and leave buttons and the preview itself untouched.
+    let previous = line ? line.previousElementSibling : view.dom.lastElementChild
+    while (previous && !previous.offsetHeight) previous = previous.previousElementSibling
+    if (previous && event.clientY >= previous.getBoundingClientRect().bottom) {
+      if (isStandaloneBlock(doc.resolve(start).nodeBefore)) enterProse(view,event,start)
+      return
+    }
+    if (!bare) return
+    // Inspect the two boundaries nearest this click, not every block in a
+    // long note. Only the actual margin between visible blocks is writable.
+    const hit = view.posAtCoords({left:event.clientX,top:event.clientY})
+    if (!hit) return
+    const pos = doc.resolve(hit.pos)
+    for (const edge of pos.depth ? [pos.before(1),pos.after(1)] : [pos.pos]) {
+      const {nodeBefore,nodeAfter} = doc.resolve(edge)
+      if (!nodeAfter || (!isStandaloneBlock(nodeBefore) && !isStandaloneBlock(nodeAfter))) continue
+      const next = view.nodeDOM(edge)
+      if (!next || !next.offsetHeight || event.clientY >= next.getBoundingClientRect().top) continue
+      let prev = next.previousElementSibling
+      while (prev && !prev.offsetHeight) prev = prev.previousElementSibling
+      if (prev && event.clientY < prev.getBoundingClientRect().bottom) continue
+      return enterProse(view,event,edge,!isStandaloneBlock(nodeBefore))
+    }
+  }
+  const key = event => {
+    if (!view.editable || view.composing || event.isComposing || event.keyCode===229 || event.defaultPrevented) return
+    const combo = fromEvent(event)
+    const exit = combo === defaults.exitCode
+    const up = combo === 'arrowup'
+    if (!exit && !up && combo !== 'arrowdown') return
+    const { doc, selection } = view.state
+    if (event.target === view.dom && selection instanceof NodeSelection) {
+      if (selection.node.type.name === 'hr' && selection.$from.depth === 0)
+        return enterProse(view,event,up ? selection.from : selection.to,up)
+      const pos = selection.$from
+      if (pos.depth === 1 && standaloneMedia(pos.parent))
+        return enterProse(view,event,up ? pos.before(1) : pos.after(1),up)
+      return
+    }
+    if (event.target === view.dom && selection.empty && selection instanceof TextSelection) {
+      const { $head } = selection
+      if (!$head.depth) return
+      const block = $head.node(1)
+      if (block.type.name !== 'table' && !standaloneMedia(block)) return
+      if (!exit) {
+        // A Milkdown table cell contains exactly one paragraph. Preserve
+        // normal navigation between rows and within wrapped or multiline cells.
+        if (block.type.name === 'table' && $head.index(1) !== (up ? 0 : block.childCount-1)) return
+        if (!view.endOfTextblock(up ? 'up' : 'down')) return
+      }
+      return enterProse(view,event,up ? $head.before(1) : $head.after(1),up)
+    }
+    const block = event.target.closest('.milkdown-code-block .cm-content')?.closest('.milkdown-code-block')
+    if (!block) return
+    const start = view.posAtDOM(block,0,-1)
+    const node = doc.nodeAt(start)
+    if (node?.type.name !== 'code_block' || doc.resolve(start).depth) return
+    if (!exit) {
+      const code = CodeEditorView.findFromDOM(event.target)
+      if (!code || code.composing) return
+      const { doc: source, selection: sel } = code.state
+      if (sel.ranges.length !== 1 || !sel.main.empty ||
+          source.lineAt(sel.main.head).number !== (up ? 1 : source.lines)) return
+    }
+    enterProse(view,event,up ? start : start+node.nodeSize,up)
+  }
+  surface.addEventListener('mousedown',pointer,true)
+  view.dom.addEventListener('keydown',key,true)
+  return () => {
+    surface.removeEventListener('mousedown',pointer,true)
+    view.dom.removeEventListener('keydown',key,true)
+  }
 }
 
 // Crepe selects the entire paragraph on first entry into a different cell.
@@ -452,6 +677,7 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
       defaultValue: initialText.slice(prefix.length),
       features: { [Feature.ImageBlock]: false, [Feature.Latex]: true },
       featureConfigs: {
+        [Feature.CodeMirror]: { extensions: [replaceSelectedCode] },
         [Feature.Toolbar]: { buildToolbar },
         [Feature.Latex]: { katexOptions: { trust:false, maxSize:30, maxExpand:1000, strict:'ignore' } },
         [Feature.Placeholder]: { mode: 'doc', text: loc('开始输入 Markdown','Start typing Markdown') },
@@ -463,9 +689,13 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
     let disposed = false
     let baseline
     let scrollFrame, viewport
+    const diagrams = new Map()
+    const folds = { doc:null, keys:new Map() }
     editor.editor.config(ctx => {
       ctx.update(uploadConfig.key, config => ({ ...config, uploader: async () => [] }))
     }).use(richMath).use(highlights).use($inputRule(richFenceRule)).use($prose(ctx => new Plugin({
+      key: landingLines,
+      state: { init: () => [], apply: mapLandingLines },
       props: {
         nodeViews: { image: node => documentImageView(node, options.current.images) },
         handlePaste: pasteFormula,
@@ -475,7 +705,8 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
         },
         handleScrollToSelection: () => viewport?.handleScroll() ?? false,
         decorations: state => editorDecorations(state, {
-          ...options.current,
+          ...options.current, fileKey, folds, diagrams,
+          editing: mount.contains(document.activeElement) && document.activeElement.matches('.ProseMirror,.cm-content'),
           addCells:(state,items)=>cellWidgets(state,items,owner,ctx,options,setCellMenu),
           openCanvas: path => options.current.openCanvas?.(path),
         }),
@@ -483,6 +714,7 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
       view: editorView => {
         viewport = markdownViewport(editorView, () => options.current.typewriter)
         const removeCellMenu=bindCellMenu(editorView)
+        const removeBlockExit=bindBlockExit(editorView)
         const capture = event => tablePointer(editorView,event)
         const nativeHistory = event => {
           if (event.defaultPrevented || !editorView.hasFocus() || !editorView.editable || editorView.composing) return
@@ -495,6 +727,7 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
         return {
           destroy() {
             removeCellMenu()
+            removeBlockExit()
             viewport?.destroy()
             window.removeEventListener('studio-history-key',nativeHistory)
             editorView.dom.removeEventListener('pointerdown',capture,true)
@@ -505,8 +738,9 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
             if (view.hasFocus()) remember(fileKey,{caret:view.state.selection.head})
             const changed = !view.state.doc.eq(previous.doc)
             if (changed) {
+              for (const update of diagrams.values()) update()
               viewport?.update()
-              const markdown = ctx.get(serializerCtx)(view.state.doc)
+              const markdown = ctx.get(serializerCtx)(withoutLandingLines(view.state))
               options.current.onChange(markdown === baseline ? initialText : prefix + markdown)
               setSummary(documentSummary(view.state.doc))
             }
@@ -530,6 +764,13 @@ export default function DocumentMarkdown({ owner, fileKey, ref, text, onChange, 
     const ready = editor.editor.remove(createCodeBlockInputRule).then(() => editor.create())
     ready.then(() => {
       if (disposed) return
+      // Let Crepe's trailing paragraph plugin run before taking the baseline.
+      // Focusing the empty line alone must not modify or autosave the note.
+      editor.editor.action(ctx => {
+        const view = ctx.get(editorViewCtx)
+        if (!['paragraph','heading'].includes(view.state.doc.lastChild?.type.name))
+          view.dispatch(view.state.tr.setMeta('addToHistory',false))
+      })
       baseline = editor.getMarkdown()
       setSummary(editor.editor.action(ctx => documentSummary(ctx.get(editorViewCtx).state.doc)))
       instance.current = editor

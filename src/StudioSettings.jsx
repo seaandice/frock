@@ -10,17 +10,19 @@ import './StudioSettings.css'
 import ModelSettings from './ModelSettings'
 import UsageGuide from './UsageGuide'
 import DrawingStandards from './DrawingStandards'
+import NoteFontPicker from './NoteFontPicker'
+import {noteFontStack} from './noteFonts.js'
 
 // Guide links use the original page keys, independent of the display language.
 const englishPages={'写作外观':'Writing & Appearance','编辑与保存':'Editing & Saving','无限画布':'Canvas','快捷键':'Shortcuts','AI 模型':'AI Models','绘图标准':'Drawing Standards','使用指南':'Guide'}
 const pageTitle=key=>t(key,englishPages[key])
 const settingsPages=()=>[
   ['写作外观','pen',[
-    ['simpleTools',t("精简工具栏", "Compact toolbar"),t("把次要操作收进「更多工具」和「插入」，关闭可展开完整工具栏。", "Group extra actions under More Tools and Insert. Turn this off for the full toolbar.")],
-    ['paper',t("纸张", "Paper"),[['system',t("跟随系统", "System")],['ivory',t("米白", "Ivory")],['white',t("亮白", "White")],['ink',t("墨黑", "Ink")]]],
-    ['face',t("正文字体", "Body font"),[['sans',t("系统黑体", "System sans")],['serif',t("宋体", "Serif")],['mono',t("等宽", "Monospace")]]],
+    ['face',t("笔记字体", "Note font")],
     ['size',t("正文字号", "Font size"),13,26,1,' px'],['line',t("行高", "Line height"),1.4,2.4,.05,t(" 倍", "×")],
-    ['width',t("页面宽度", "Page width"),620,1280,20,' px'],['fontCode',t("代码字号", "Code font size"),11,22,1,' px']
+    ['width',t("页面宽度", "Page width"),620,1280,20,' px'],['fontCode',t("代码字号", "Code font size"),11,22,1,' px'],
+    ['paper',t("纸张", "Paper"),[['system',t("跟随系统", "System")],['ivory',t("米白", "Ivory")],['white',t("亮白", "White")],['ink',t("墨黑", "Ink")]]],
+    ['simpleTools',t("精简工具栏", "Compact toolbar"),t("把次要操作收进「更多工具」和「插入」，关闭可展开完整工具栏。", "Group extra actions under More Tools and Insert. Turn this off for the full toolbar.")]
   ]],
   ['编辑与保存','code',[
     ['instant',t("连续编辑", "Continuous editing"),t("跨段选择、撤销、查找替换。关闭后使用经典分段编辑，切换前请先结束输入。", "Select, undo and find across paragraphs. Finish typing before switching to the classic block editor.")],
@@ -45,6 +47,7 @@ const settingsPages=()=>[
 ]
 function Control({spec:[key,title,type,max,step,unit],value}){
   const change=next=>configure({[key]:next})
+  if(key==='face')return <NoteFontPicker value={value} title={title} change={change}/>
   return <label className="studio-row">
     <span>{title}{typeof type==='string'&&<small>{type}</small>}</span>
     {Array.isArray(type)?<select value={value} onChange={e=>change(type.find(([v])=>String(v)===e.target.value)[0])}>
@@ -55,7 +58,7 @@ function Control({spec:[key,title,type,max,step,unit],value}){
 }
 export default function StudioSettings({canvasOnly=false}){
   const locale=useLanguage()
-  const panels=settingsPages().filter(([name])=>!canvasOnly||name==='无限画布')
+  const panels=settingsPages().filter(([name])=>!canvasOnly||name==='无限画布'||name==='快捷键')
   const dialog=useRef(null)
   const [tab,setTab]=useState(0)
   const [shortcutQuery,setShortcutQuery]=useState('')
@@ -73,30 +76,29 @@ export default function StudioSettings({canvasOnly=false}){
     const root=document.documentElement
     root.dataset.paper=prefs.paper
     root.dataset.motion=prefs.reduceMotion?'off':'on'
-    const font={sans:'-apple-system,"PingFang SC",sans-serif',serif:'"Songti SC","STSong",Georgia,serif',mono:'Menlo,monospace'}[prefs.face]
+    const font=noteFontStack(prefs.face)
     for(const [key,value] of Object.entries({font,size:prefs.size+'px',line:prefs.line,width:prefs.width+'px',code:prefs.fontCode+'px'}))
       root.style.setProperty('--studio-'+key,value)
   },[prefs])
   useLayoutEffect(()=>{
     const show=e=>{
-      if(e.type==='keydown'&&(!(e.ctrlKey||e.metaKey)||e.key!==','||e.isComposing))return
-      if(document.querySelector('dialog[open]'))return
-      e.preventDefault()
+      // Expanded canvases use a modal for clipping, but still own a workspace.
+      // Leave confirmation dialogs and other forms in front until dismissed.
+      if(document.querySelector('dialog[open]:not(.ic-window)'))return
       if(e.type==='frock-model-settings'&&!canvasOnly)setTab(settingsPages().findIndex(([name])=>name==='AI 模型'))
       newSession(v=>v+1)
       dialog.current.showModal()
     }
-    window.addEventListener('keydown',show,true)
     window.addEventListener('frock-settings',show)
     window.addEventListener('frock-model-settings',show)
-    return ()=>{window.removeEventListener('keydown',show,true);window.removeEventListener('frock-settings',show);window.removeEventListener('frock-model-settings',show)}
+    return ()=>{window.removeEventListener('frock-settings',show);window.removeEventListener('frock-model-settings',show)}
   },[canvasOnly])
   return <>
     <button className="studio-open" aria-label={t("设置", "Settings")} title={settings?t("设置（", "Settings (")+keyLabel(settings)+t('）',')'):t("设置", "Settings")} onClick={()=>{newSession(v=>v+1);dialog.current.showModal()}}><Icon name="sliders" size={17}/></button>
     {createPortal(<dialog className="studio-settings" ref={dialog} aria-label={t("设置", "Settings")} onClose={()=>{setShortcutQuery('');newSession(v=>v+1)}} onKeyDown={e=>e.stopPropagation()}>
       <div className="studio-frame">
         <aside><strong>{t("设置", "Settings")}</strong>{panels.map(([label,icon],i)=>
-          <button key={label} aria-pressed={tab===i} onClick={()=>jump(label)}><Icon name={icon} size={16}/>{pageTitle(label)}</button>)}
+          <button key={label} data-page={label} aria-pressed={tab===i} onClick={()=>jump(label)}><Icon name={icon} size={16}/>{pageTitle(label)}</button>)}
           <label className="studio-language">
             <span><Icon name="globe" size={15}/>{t('界面语言','Language')}</span>
             <select aria-label={t('界面语言','Language')} value={locale} onChange={e=>chooseLanguage(e.target.value)}>
@@ -106,13 +108,19 @@ export default function StudioSettings({canvasOnly=false}){
           </label>
         </aside>
         <section>
-          <header><strong>{pageTitle(page)}</strong><button onClick={()=>dialog.current.close()} aria-label={t("关闭设置", "Close settings")}><Icon name="close" size={16}/></button></header>
+          <header>
+            <strong>{page==='快捷键'?t('自定义快捷键','Customize Shortcuts'):pageTitle(page)}</strong>
+            {fields.length>0&&<button type="button" className="studio-shortcuts" onClick={()=>jump('快捷键')}>
+              <Icon name="typewriter" size={16}/>{t('自定义快捷键','Customize Shortcuts')}
+            </button>}
+            <button onClick={()=>dialog.current.close()} aria-label={t("关闭设置", "Close settings")}><Icon name="close" size={16}/></button>
+          </header>
           {page==='AI 模型'?<ModelSettings key={session} cancel={()=>dialog.current.close()}/>:
            page==='绘图标准'?<DrawingStandards key={session} done={()=>dialog.current.close()}/>:
            page==='使用指南'?<UsageGuide key={session} jump={jump} done={()=>dialog.current.close()}/>:
-           page==='快捷键'?<ShortcutSettings key={session} initialQuery={shortcutQuery} done={()=>dialog.current.close()}/>:<>
-          <div className="studio-fields" key={tab}>
-            {page==='写作外观'&&<div className="studio-sample"><b>{t("写下一个想法", "Capture an idea")}</b><br/>{t("每一次修改，都留有回看的余地。", "You can revisit every change.")} <code>Markdown</code></div>}
+           page==='快捷键'?<ShortcutSettings key={session} initialQuery={shortcutQuery} canvasOnly={canvasOnly} done={()=>dialog.current.close()}/>:<>
+          <div className="studio-fields" key={tab+'-'+session}>
+            {page==='写作外观'&&<div className="studio-sample"><b>{t("我的阅读笔记", "Reading notes")}</b><br/>{t("第一章 · Chapter 01", "Chapter 01 · An introduction")} <code>print(42)</code></div>}
             {fields.map(row=><Control key={row[0]} spec={row} value={prefs[row[0]]}/>)}
             {page==='编辑与保存'&&<p>{t("连续编辑使用上方的输入辅助。每次覆盖 Markdown 前保留本机历史，可在文档的「更多」中查看。历史记录只保存在这台电脑上。", "The typing aids above apply to the continuous editor. Before overwriting a Markdown file, frock saves a local copy. Find version history under More in the document toolbar. History stays on this Mac.")}</p>}
           </div>

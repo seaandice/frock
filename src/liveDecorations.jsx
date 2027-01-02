@@ -4,12 +4,17 @@ import {StateField} from '@codemirror/state'
 import {syntaxTree} from '@codemirror/language'
 import {EditorView,WidgetType,Decoration,ViewPlugin,keymap} from '@codemirror/view'
 import {liveMath} from './liveMath'
+import {addCodeControl,refreshCodeFolds} from './LiveCodeFold'
 import {blocks,proseSpans} from './mogeText'
 import MogeTable from './MogeTable'
 import InlineCanvas from './InlineCanvas'
+import MermaidDiagram from './MermaidDiagram'
+import {diagramSource} from './mermaidSource'
 import Render,{SourceButton} from './NoteContents'
 import {showPicture} from './showPicture'
-import {closeOpenFence,canvasReference,removeCanvasEmbed,removeLiveTable,tableMarker,toggleTask} from './liveCommands'
+import {afterFence,closeOpenFence,canvasReference,removeCanvasEmbed,removeLiveTable,tableMarker,toggleTask} from './liveCommands'
+import {exitEmbed,exitTable,writeBelowCode} from './codeExit'
+import {titleWithKey} from './shortcuts'
 import {requestWorkspace} from './workspaceBridge'
 
 class PageBlock extends WidgetType {
@@ -36,6 +41,10 @@ class PageBlock extends WidgetType {
     el.dataset.end=this.end
     const {desktop,owner,images}=this.ctx.current
     const raw=this.raw,from=this.start
+    if(this.kind==='mermaid'){
+      el.reactRoot.render(<MermaidDiagram key={this.id} source={raw} index={this.id} fileKey={this.ctx.current.fileKey}/>)
+      return true
+    }
     const source=<SourceButton onClick={()=>{
       if(!el.isConnected)return
       this.ctx.current.showSource()
@@ -52,6 +61,7 @@ class PageBlock extends WidgetType {
         removeCanvasEmbed(view,from,this.end,raw)
       }
       el.reactRoot.render(<InlineCanvas key={raw} path={raw} desktop={desktop} load={el.loadBoard}
+        onExit={direction=>el.isConnected&&exitEmbed(view,+el.dataset.start,+el.dataset.end,direction)}
         removeEmbed={this.readOnly?undefined:removeEmbed}
         open={path=>this.ctx.current.openCanvas(path)} openDocument={path=>this.ctx.current.openChild(path)}/>)
     }else{
@@ -68,6 +78,7 @@ class PageBlock extends WidgetType {
       const remove=()=>el.isConnected&&!this.ctx.current.readOnly&&+el.dataset.start===from&&+el.dataset.end===this.end&&
         removeLiveTable(view,from,this.end,raw,this.id)
       el.reactRoot.render(<>{source}<MogeTable remove={remove} owner={owner} desktop={desktop} images={images} block={block} replace={replace}
+        onExit={direction=>el.isConnected&&exitTable(view,+el.dataset.start,+el.dataset.end,direction)}
         openChild={path=>this.ctx.current.openChild(path)} readOnly={view.state.readOnly}
         render={value=><Render raw={value} images={images} openLink={this.ctx.current.openLink}/>}/></>)
     }
@@ -114,33 +125,44 @@ class Inline extends WidgetType {
 // Block replacements live in the state so the height map is stable before viewport calculation.
 function blockField(ctx){
   function build(state){
-    const ranges=[]
+    const ranges=[],extras=[],seen=new Map()
+    let diagramIndex=0
     const tree=syntaxTree(state)
     tree.iterate({enter({name,from,to,node}){
       if(name==='Document')return
-      if(node.parent?.name!=='Document')return false
-      let kind,raw,id
-      if(name==='Table'){
-        raw=state.sliceDoc(from,to)
-        kind='table'
-        id=tableMarker(state,node)?.id
-      }else if(name==='FencedCode'&&state.sliceDoc(from,from+12).startsWith('```canvas')){
-        if(ctx.current.desktop){raw=canvasReference(state.sliceDoc(from,to));kind='canvas'}
+      if(['Blockquote','BulletList','OrderedList','ListItem'].includes(name))return
+      if(name==='FencedCode'||name==='CodeBlock'){
+        if(node.parent?.name==='Document'&&ctx.current.desktop&&state.sliceDoc(from,from+9)==='```canvas'){
+          const path=canvasReference(state.sliceDoc(from,to))
+          if(path){
+            const widget=new PageBlock('canvas',path,from,to,ctx,undefined,state.readOnly)
+            ranges.push(Decoration.replace({block:true,widget}).range(from,to))
+            return false
+          }
+        }
+        addCodeControl(state,node,ctx.current.fileKey,seen,ranges,extras)
+        const source=diagramSource(state,node)
+        if(source!==null){
+          const widget=new PageBlock('mermaid',source,from,to,ctx,diagramIndex++,state.readOnly)
+          extras.push(Decoration.widget({block:true,side:1,widget}).range(to))
+        }
+      }else if(name==='Table'&&node.parent?.name==='Document'){
+        const widget=new PageBlock('table',state.sliceDoc(from,to),from,to,ctx,tableMarker(state,node)?.id,state.readOnly)
+        ranges.push(Decoration.replace({block:true,widget}).range(from,to))
       }
-      if(kind&&raw)ranges.push(Decoration.replace({block:true,widget:new PageBlock(kind,raw,from,to,ctx,id,state.readOnly)}).range(from,to))
       return false
     }})
-    return Decoration.set(ranges,true)
+    return {blocks:Decoration.set(ranges,true),extras:Decoration.set(extras,true)}
   }
   return StateField.define({
     create:build,
     update(prev,tr){
-      return tr.docChanged||tr.startState.readOnly!==tr.state.readOnly||syntaxTree(tr.startState)!==syntaxTree(tr.state)?build(tr.state):prev
+      return tr.effects.some(e=>e.is(refreshCodeFolds))||tr.docChanged||tr.startState.readOnly!==tr.state.readOnly||syntaxTree(tr.startState)!==syntaxTree(tr.state)?build(tr.state):prev
     },
     provide:field=>{
       // Expose the raw source for search hits and selections inside a rendered block.
       const visible=state=>{
-        const set=state.field(field)
+        const set=state.field(field).blocks
         if(!set.size)return set
         const reveal=new Set()
         for(const {from,to} of state.selection.ranges){
@@ -149,9 +171,43 @@ function blockField(ctx){
         }
         return reveal.size?set.update({filter:l=>!reveal.has(l)}):set
       }
-      return [EditorView.decorations.compute([field,'selection'],visible),EditorView.atomicRanges.of(v=>visible(v.state))]
+      // Previews follow the closing fence without replacing any selectable text.
+      return [EditorView.decorations.from(field,value=>value.extras),
+        EditorView.decorations.compute([field,'selection'],visible),EditorView.atomicRanges.of(v=>visible(v.state))]
     }
   })
+}
+
+class WriteBelow extends WidgetType {
+  constructor(end){super();this.end=end}
+  eq(other){return other.end===this.end}
+  toDOM(view){
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='live-write-below'
+    const update=()=>{
+      const label=loc('在下方写正文','Write below')
+      button.textContent=label+' ↵'
+      button.setAttribute('aria-label',label)
+      button.title=titleWithKey(label,'exitCode')
+    }
+    button.release=subscribeLanguage(update)
+    window.addEventListener('frock-shortcuts-updated',update)
+    button.refreshTitle=update
+    update()
+    button.onmousedown=e=>e.preventDefault()
+    button.onclick=()=>{
+      if(!button.isConnected||view.composing||view.state.readOnly)return
+      if(this.end===view.state.doc.length)writeBelowCode(view)
+      else afterFence(view,this.end)
+    }
+    return button
+  }
+  ignoreEvent(){return true}
+  destroy(button){
+    button.release()
+    window.removeEventListener('frock-shortcuts-updated',button.refreshTitle)
+  }
 }
 
 class CloseFence extends WidgetType {
@@ -203,7 +259,10 @@ function visibleMarks(view,ctx,field){
   for(const s of formulas)protectedSpans.push([s.from,s.to])
   if(view.hasFocus)line(current.from,'current')
   const widgets=new Set()
-  state.field(field).between(from,to,(l,r)=>{widgets.add(l);protect(l,r)})
+  state.field(field).blocks.between(from,to,(l,r,decoration)=>{
+    if(decoration.widget?.folded&&state.selection.ranges.some(s=>(l<s.from&&s.from<r)||(l<s.to&&s.to<r)))return
+    widgets.add(l);protect(l,r)
+  })
   syntaxTree(state).iterate({from,to,enter({name,from:l,to:r,node}){
     if(name==='Document')return
     if(widgets.has(l)||formulas.some(s=>l>=s.from&&r<=s.to))return false
@@ -223,7 +282,10 @@ function visibleMarks(view,ctx,field){
         line(doc.line(i).from,'code'+(i===first?' ink-code-top':'')+(i===last?' ink-code-bottom':''))
       }
       if(name==='FencedCode'){
-        for(const token of node.getChildren('CodeMark')){
+        const marks=node.getChildren('CodeMark')
+        if(!state.readOnly&&marks.length===2&&last>=min&&last<=max)
+          ranges.push(Decoration.widget({widget:new WriteBelow(r),side:1}).range(r))
+        for(const token of marks){
           const row=doc.lineAt(token.from)
           if(active(row.from,row.to))mark(token.from,token.to,'marker')
           else hide(token.from,token.to,new Inline('fence',row.number===first?'〈/〉':'∙∙∙',token.from,ctx))
@@ -313,7 +375,7 @@ export function liveDecorations(ctx){
     const {state}=view,{head,empty}=state.selection.main
     if(!empty||state.readOnly||view.composing)return false
     let range=null
-    for(const widgets of [state.field(field),state.field(liveMath).atomic])
+    for(const widgets of [state.field(field).blocks,state.field(liveMath).atomic])
       widgets.between(Math.max(0,head-1),Math.min(state.doc.length,head+1),(l,r)=>{
         if(backwards?r===head:l===head)range={anchor:l,head:r}
       })
@@ -326,7 +388,7 @@ export function liveDecorations(ctx){
     constructor(view){this.decorations=visibleMarks(view,ctx,field)}
     update(u){
       if(u.selectionSet)this.docViewUpdate(u.view)
-      if(u.selectionSet||u.docChanged||u.viewportChanged||u.focusChanged||syntaxTree(u.startState)!==syntaxTree(u.state))
+      if(u.startState.field(field,false)!==u.state.field(field,false)||u.selectionSet||u.docChanged||u.viewportChanged||u.focusChanged||syntaxTree(u.startState)!==syntaxTree(u.state))
         this.decorations=visibleMarks(u.view,ctx,field)
     }
     docViewUpdate(view){

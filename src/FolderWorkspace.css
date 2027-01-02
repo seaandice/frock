@@ -120,8 +120,6 @@
 .markdown-embedded-canvas svg { display: block; width: 100%; height: 320px; background: var(--canvas); cursor: grab; touch-action: none; }
 .markdown-embedded-canvas svg:active { cursor: grabbing; }
 .markdown-embedded-canvas > p { padding: 12px; }
-.markdown-diagram { margin: 10px 0 18px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; overflow: auto; }
-.markdown-diagram img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 .markdown-web-preview { margin: 8px 0 16px; }
 .markdown-web-preview > button { width: 100%; }
 

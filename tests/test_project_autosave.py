@@ -60,6 +60,19 @@ class ProjectAutosave(unittest.TestCase):
         self.assertEqual(len(self.call("workspaceVersions", path=file.name)["entries"]), 2)
         self.assertEqual(list(self.root.iterdir()), [file])
 
+    def test_free_lines_survive_project_and_inline_saves_without_cards(self):
+        doc = {"nodes": [], "edges": [], "frockMarks": [
+            {"kind": "question", "id": "q", "x1": -8.25, "y1": 31, "x2": 22, "y2": 120}
+        ]}
+        name = "批注.canvas"
+        created = self.call(name=name, raw=json.dumps(doc))
+        opened = self.call("workspaceCanvas", path=name)
+        self.assertEqual(json.loads(opened["raw"]), doc)
+        doc["frockMarks"].append({"kind": "underline", "id": "u", "x1": 10, "y1": 72, "x2": 34, "y2": 72})
+        self.call("workspaceSaveInlineCanvas", path=name, absolute=created["file"]["path"],
+                  revision=opened["file"]["revision"], raw=json.dumps(doc))
+        self.assertEqual(json.loads(self.call("workspaceCanvas", path=name)["raw"]), doc)
+
     def test_duplicate_names_and_concurrent_create(self):
         for suffix in (".canvas", ".logic.canvas"):
             first = self.root / ("半加器" + suffix)

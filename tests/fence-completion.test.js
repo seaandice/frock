@@ -4,7 +4,7 @@ import {EditorState,Transaction} from '@codemirror/state'
 import {syntaxTree} from '@codemirror/language'
 import {markdownLanguage} from '@codemirror/lang-markdown'
 import {deleteCharBackward,deleteCharForward,history,redo,undo} from '@codemirror/commands'
-import {fenceAt,fenceCompletion,enter,liveFenceBoundary,closeOpenFence,afterFence} from '../src/liveCommands.js'
+import {fenceAt,fenceCompletion,enter,liveFenceBoundary,closeOpenFence,afterFence,selectLiveRegion} from '../src/liveCommands.js'
 
 function editor(doc,pos=0,{enabled=true,readOnly=false,source=false}={}){
   let state=EditorState.create({doc,selection:{anchor:pos},
@@ -18,6 +18,48 @@ function editor(doc,pos=0,{enabled=true,readOnly=false,source=false}={}){
     enter(){enter(view,{autoFence:enabled,autoList:true})}}
   return view
 }
+
+test('实时编辑中全选只覆盖当前代码正文，重复全选、粘贴、删除和撤销均保留围栏与相邻内容',()=>{
+  for(const [start,code,end] of [
+    ['```python','    print("好")\n\nprint(2)','```'],
+    ['~~~mermaid','flowchart LR\n    A[输入] --> B[输出]\n','~~~~'],
+    ['````markdown','```js\nx\n```','````'],
+    ['> ```js','> a\n> b','> ```'],
+  ]){
+    const prefix='前文\n\n'+start+'\n',suffix='\n'+end+'\n\n下文\n\n```js\ny\n```'
+    const doc=prefix+code+suffix,pad=start.startsWith('>')?'> ':''
+    for(const at of [prefix.length-2,prefix.length,prefix.length+code.length,prefix.length+code.length+2]){
+      const v=editor(doc,at)
+      assert.ok(selectLiveRegion(v,false))
+      assert.ok(selectLiveRegion(v,false))
+      assert.equal(v.state.selection.main.from,prefix.length+pad.length)
+      assert.equal(v.state.selection.main.to,prefix.length+code.length)
+      v.paste('替换')
+      assert.equal(v.text,prefix+pad+'替换'+suffix)
+      assert.ok(undo(v))
+      assert.equal(v.text,doc)
+      assert.ok(selectLiveRegion(v,false))
+      assert.ok(deleteCharBackward(v))
+      assert.equal(v.text,prefix+pad+suffix)
+    }
+  }
+})
+
+test('空代码框不误选文档，正文、跨区选择和源码模式保留整篇全选',()=>{
+  const doc='正文\n\n```js\n\n```\n\n结束',at=doc.indexOf('js')+3
+  const empty=editor(doc,at)
+  assert.ok(selectLiveRegion(empty,false))
+  assert.ok(empty.state.selection.main.empty)
+  empty.type('x')
+  assert.equal(empty.text,doc.slice(0,at)+'x'+doc.slice(at))
+  for(const [anchor,head,source] of [[0,0,false],[1,at,false],[at,at,true]]){
+    const v=editor(doc,anchor,{source})
+    v.dispatch({selection:{anchor,head}})
+    assert.ok(selectLiveRegion(v,source))
+    assert.equal(v.state.selection.main.from,0)
+    assert.equal(v.state.selection.main.to,doc.length)
+  }
+})
 
 test('在旧代码块前逐字键入三个反引号，回车前后标题和后文均保持独立',()=>{
   for(const old of ['```js\nx\n```','```\nx\n```','```canvas\n图.canvas\n```','| A |\n|---|\n| B |']){
